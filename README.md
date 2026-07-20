@@ -65,6 +65,6 @@ MIT License — 見 [LICENSE](LICENSE)。
 
 ## 作者 Author
 
-**王韜儒 Tommy Wang** · ISO 14064-1 Lead Verifier
+**王韜儒 Tao-Ru Wang** · ISO 14064-1 Lead Verifier
 Corporate Sustainability · ESG Strategy · Policy Research
 [LinkedIn](https://linkedin.com/in/wangtaoru)
