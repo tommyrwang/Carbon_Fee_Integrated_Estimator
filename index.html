@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBAM × 台灣碳費 整合試算平台</title>
+<style>
+  :root{
+    --red:#9E2B25; --gold-brown:#9C6B1E; --gold:#C8A23C;
+    --red-soft:#f6e9e6; --gold-soft:#f7efdc;
+    --ink:#2b2622; --ink-soft:#6b625a; --line:#e7ddd2;
+    --paper:#faf6f0; --card:#fff; --ok:#3f7a4e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft JhengHei","微軟正黑體",Arial,sans-serif;color:var(--ink);
+    background:radial-gradient(1200px 500px at 100% -10%,var(--gold-soft),transparent 60%),
+               radial-gradient(1000px 500px at -10% 110%,var(--red-soft),transparent 60%),var(--paper);
+    line-height:1.55;-webkit-font-smoothing:antialiased;padding:0 0 50px;}
+  body[data-lang="en"]{font-family:Arial,"Microsoft JhengHei",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+  /* header */
+  header{padding:30px 0 18px;border-bottom:3px solid var(--red);position:relative}
+  .langbar{position:absolute;top:30px;right:22px;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .langbar button{border:0;background:#fff;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:var(--ink-soft);padding:7px 13px;cursor:pointer}
+  .langbar button.on{background:var(--red);color:#fff}
+  .eyebrow{font-family:Arial,sans-serif;letter-spacing:.22em;font-size:10.5px;font-weight:700;color:var(--gold-brown);text-transform:uppercase;margin-bottom:8px}
+  h1{font-size:26px;font-weight:800;color:var(--red);line-height:1.2;max-width:78%}
+  h1 .en{display:block;font-family:Arial,sans-serif;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-top:5px}
+
+  /* common band */
+  .cmn{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:14px;align-items:end}
+  @media(max-width:820px){.cmn{grid-template-columns:1fr 1fr}}
+  .cmn .field{margin:0}
+  .cmn label{display:block;font-size:11.5px;font-weight:700;margin-bottom:5px}
+  .cmn label .hint{font-weight:400;color:var(--ink-soft);font-size:10.5px}
+  input,select{width:100%;font-family:inherit;font-size:14px;color:var(--ink);padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;transition:.15s}
+  input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,162,60,.18)}
+  input[type=number]{font-variant-numeric:tabular-nums}
+  input:disabled,select:disabled{background:#f4efe8;color:#9a9082}
+  .linktog{display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .linktog .lab{font-size:11.5px;font-weight:700}.linktog .lab small{display:block;font-weight:400;color:var(--ink-soft);font-size:10px}
+  .switch{position:relative;width:44px;height:24px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0;position:absolute}
+  .slider{position:absolute;inset:0;background:#d9cdbf;border-radius:24px;cursor:pointer;transition:.2s}
+  .slider::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .switch input:checked + .slider{background:var(--ok)}
+  .switch input:checked + .slider::before{transform:translateX(20px)}
+
+  /* tabs */
+  .tabbar{display:flex;gap:6px;margin-top:20px;border-bottom:2px solid var(--line)}
+  .tabbar button{border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:800;color:var(--ink-soft);padding:12px 20px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.15s;border-radius:8px 8px 0 0}
+  .tabbar button:hover{background:var(--gold-soft)}
+  .tabbar button.on{color:var(--red);border-bottom-color:var(--red);background:var(--red-soft)}
+  .panel{display:none;padding-top:22px}
+  .panel.on{display:block}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 12px 30px -22px rgba(158,43,37,.25)}
+  .card h2{font-size:14px;color:var(--gold-brown);font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:15px}
+  .card h2 .num{font-family:Arial,sans-serif;font-size:12px;font-weight:800;color:#fff;background:var(--red);width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+
+  .field{margin-bottom:14px}.field:last-child{margin-bottom:0}
+  .card label{display:block;font-size:12.5px;font-weight:700;margin-bottom:6px}
+  .card label .hint{font-weight:400;color:var(--ink-soft);font-size:11.5px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row-unit{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+  .unit-tag{font-size:12px;color:var(--ink-soft);padding-bottom:11px;font-weight:700;white-space:nowrap}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{flex:1;border:0;background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-soft);padding:9px 5px;cursor:pointer;line-height:1.2}
+  .seg button.on{background:var(--red);color:#fff}
+  .seg button:not(.on):hover{background:var(--red-soft)}
+  .seg button small{display:block;font-weight:400;font-size:10px;opacity:.85;margin-top:1px}
+  .note-inline{font-size:11.5px;color:var(--ink-soft);margin-top:6px;line-height:1.45}.note-inline b{color:var(--gold-brown)}
+  .pricequick{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+  .chip{font-family:Arial,sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--gold-brown);border-radius:20px;padding:5px 12px}
+  .chip:hover{border-color:var(--gold);background:var(--gold-soft)}
+  .mini{font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;border-radius:8px;padding:8px 12px;border:1px solid var(--line);background:#fff;color:var(--gold-brown);margin-top:8px}
+  .mini:hover{border-color:var(--gold);background:var(--gold-soft)}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fdfbf7}
+  .toggle-row .lab{font-size:12.5px;font-weight:700}.toggle-row .lab small{display:block;font-weight:400;color:var(--ink-soft);font-size:11px}
+  .precwrap{margin-top:14px;display:none}.precwrap.show{display:block}
+  .prec-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+  .prec-table th{background:var(--gold-soft);color:var(--gold-brown);font-weight:700;padding:6px 8px;text-align:left;font-size:11px;border-bottom:1px solid var(--line)}
+  .prec-table td{padding:4px 6px;border-bottom:1px solid var(--line)}.prec-table input{padding:6px 8px;font-size:13px}
+  .prec-table td:last-child{width:32px;text-align:center}.prec-table .del{border:0;background:transparent;color:var(--red);cursor:pointer;font-size:16px;font-weight:800}
+
+  .headline{background:linear-gradient(135deg,var(--red),#7d201b);color:#fff;border-radius:12px;padding:16px 20px;margin-bottom:15px}
+  .headline .lab{font-size:12px;opacity:.85;font-weight:700}
+  .headline .big{font-size:29px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:3px}
+  .headline .sub{font-size:12.5px;opacity:.9;margin-top:4px;font-variant-numeric:tabular-nums}
+  .flow{display:grid;gap:9px}
+  .step{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:#fdfbf7}
+  .step .dot{width:26px;height:26px;border-radius:50%;background:var(--gold-soft);color:var(--gold-brown);font-family:Arial,sans-serif;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .step .t{font-size:12.5px;font-weight:700}.step .t small{display:block;font-weight:400;color:var(--ink-soft);font-size:11px;margin-top:1px}
+  .step .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .step.credit .v{color:var(--ok)}.step.factor .dot{background:var(--red-soft);color:var(--red)}
+  .perton{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px}
+  .perton b{font-size:16px;color:var(--red);font-variant-numeric:tabular-nums}.perton .eu{font-size:11.5px;color:var(--ink-soft);font-weight:700}
+
+  /* TW three-rate compare */
+  .compare{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 12px 30px -22px rgba(158,43,37,.25)}
+  .compare h2{font-size:15px;color:var(--red);font-weight:800;margin-bottom:4px}.compare .csub{font-size:12px;color:var(--ink-soft);margin-bottom:15px}
+  .cbars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}@media(max-width:640px){.cbars{grid-template-columns:1fr}}
+  .cbar{border:1px solid var(--line);border-radius:11px;padding:14px 16px}.cbar.hl{border-color:var(--red);box-shadow:0 0 0 2px var(--red-soft)}
+  .cbar .rl{font-size:12px;font-weight:800;color:var(--gold-brown)}.cbar .rr{font-size:11px;color:var(--ink-soft);margin-top:1px}
+  .cbar .rv{font-size:21px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:8px}.cbar.hl .rv{color:var(--red)}
+  .cbar .rsave{font-size:11px;font-weight:700;color:var(--ok);margin-top:3px}
+  .cbar .track{margin-top:10px;height:7px;background:var(--gold-soft);border-radius:6px;overflow:hidden}.cbar .fill{height:100%;background:var(--gold)}.cbar.hl .fill{background:var(--red)}
+
+  /* CBAM projection */
+  .proj{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 12px 30px -22px rgba(158,43,37,.25)}
+  .proj-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:4px}.proj-head h2{font-size:15px;color:var(--red);font-weight:800}
+  .proj-sub{font-size:12px;color:var(--ink-soft);margin-bottom:14px}.asof{font-size:11px;color:var(--ink-soft);font-weight:700}
+  .chartwrap{width:100%;overflow-x:auto}
+  svg.chart{display:block;width:100%;height:auto;min-width:520px}
+  svg.chart .bar{fill:var(--gold)}svg.chart .bar.hl{fill:var(--red)}svg.chart .axis{stroke:var(--line);stroke-width:1}
+  svg.chart .glab{font-family:Arial,sans-serif;font-size:11px;fill:var(--ink-soft)}svg.chart .vlab{font-family:Arial,sans-serif;font-size:10px;font-weight:700;fill:var(--ink)}svg.chart .flab{font-family:Arial,sans-serif;font-size:9px;fill:var(--ink-soft)}
+
+  /* link band (persistent) */
+  .linkband{margin-top:24px;background:linear-gradient(135deg,#2f6d43,#3f7a4e);color:#fff;border-radius:13px;padding:16px 20px}
+  .linkband .lh{font-size:11.5px;letter-spacing:.03em;opacity:.85;font-weight:700;display:flex;align-items:center;gap:8px}
+  .linkband .lh .badge{background:rgba(255,255,255,.2);border-radius:20px;padding:2px 9px;font-size:10.5px}
+  .linkband .lrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
+  .linkband .lstep{display:flex;flex-direction:column}
+  .linkband .lstep .k{font-size:11px;opacity:.85;font-weight:700}.linkband .lstep .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .linkband .arrow{font-size:18px;opacity:.7}
+  .linkband.off{background:linear-gradient(135deg,#8a8078,#6b625a)}
+  .linkband .lnote{font-size:10.5px;opacity:.85;margin-top:8px;line-height:1.4}
+
+  /* combined tab */
+  .cmb-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:820px){.cmb-grid{grid-template-columns:1fr}}
+  .cmb-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .cmb-card h3{font-size:14px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .cmb-card.tw h3{color:var(--red)}.cmb-card.cb h3{color:var(--gold-brown)}
+  .cmb-line{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .cmb-line:last-child{border-bottom:0}.cmb-line b{font-variant-numeric:tabular-nums}
+  .cmb-line.big{padding-top:12px}.cmb-line.big b{font-size:19px;color:var(--red)}
+  .cmb-flow{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .cmb-flow h3{font-size:15px;color:var(--red);font-weight:800;margin-bottom:16px}
+  .flowline{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+  .fbox{flex:1;min-width:150px;border:1px solid var(--line);border-radius:11px;padding:14px 16px;background:#fdfbf7}
+  .fbox .fk{font-size:11.5px;color:var(--ink-soft);font-weight:700}.fbox .fv{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3px}
+  .fbox.g{background:linear-gradient(135deg,#f0f7f2,#e7f1ea);border-color:#cfe3d6}.fbox.g .fv{color:var(--ok)}
+  .fbox.r{background:linear-gradient(135deg,var(--red),#7d201b);border-color:transparent;color:#fff}.fbox.r .fk{color:rgba(255,255,255,.85)}.fbox.r .fv{color:#fff}
+  .farrow{display:flex;align-items:center;font-size:22px;color:var(--gold);font-weight:800}
+  @media(max-width:640px){.farrow{transform:rotate(90deg);justify-content:center}}
+
+  details.ref{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 20px}
+  details.ref summary{cursor:pointer;padding:15px 0;font-weight:800;color:var(--gold-brown);font-size:14px;list-style:none;display:flex;align-items:center;gap:8px}
+  details.ref summary::-webkit-details-marker{display:none}
+  details.ref summary::before{content:"＋";color:var(--gold);font-weight:800}details.ref[open] summary::before{content:"－"}
+  .ref-body{padding:0 0 18px;font-size:13px;color:var(--ink-soft);line-height:1.7}
+  .ref-body h4{color:var(--gold-brown);font-size:13px;margin:12px 0 5px}
+  .ref-body code{background:var(--gold-soft);padding:1px 6px;border-radius:5px;color:var(--gold-brown);font-family:Arial,monospace;font-size:12.5px;display:inline-block}
+  .ref-body table{margin:6px 0;width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .ref-body th,.ref-body td{font-size:12px;padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.ref-body th{background:var(--red);color:#fff}.ref-body b{color:var(--ink)}
+  .ref-body a{color:var(--red);text-decoration:none;font-weight:700}.ref-body a:hover{text-decoration:underline}
+  .ref-body ul{margin:6px 0 6px 4px;list-style:none}.ref-body li{padding:4px 0;border-bottom:1px dashed var(--line)}.ref-body li:last-child{border-bottom:0}.ref-body li .src{color:var(--ink-soft);font-size:11px;display:block}
+
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .btn{font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;border-radius:9px;padding:10px 15px;border:1px solid var(--line);background:#fff;color:var(--gold-brown)}.btn:hover{border-color:var(--gold);background:var(--gold-soft)}
+  table.pf{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table.pf th,table.pf td{padding:10px 12px;font-size:13px;text-align:right;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+  table.pf th{background:var(--red);color:#fff;font-weight:700;font-size:12px}
+  table.pf th:first-child,table.pf td:first-child{text-align:left}
+  table.pf tbody tr:hover{background:var(--gold-soft)}table.pf tbody tr:last-child td{border-bottom:0}
+  table.pf td .del{border:0;background:transparent;color:var(--red);cursor:pointer;font-size:16px;font-weight:800;padding:0 4px}
+  table.pf tfoot td{background:#fbf3e6;font-weight:800;border-top:2px solid var(--gold);font-size:14px}
+  .empty{padding:24px;text-align:center;color:var(--ink-soft);font-size:13px;background:#fff;border:1px dashed var(--line);border-radius:12px}
+  .disclaimer{margin-top:20px;font-size:11.5px;color:var(--ink-soft);line-height:1.6;border-left:3px solid var(--gold);padding:4px 0 4px 14px}
+  .authorbox{margin-top:20px;background:linear-gradient(135deg,#fbf3e6,#f7e9df);border:1px solid var(--line);border-radius:12px;padding:15px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .authorbox .ini{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-family:Arial,sans-serif;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .authorbox .n{font-weight:800;color:var(--ink);font-size:13.5px}.authorbox .r{font-size:11.5px;color:var(--gold-brown);font-weight:700;margin-top:1px}
+  .authorbox .c{font-size:11px;color:var(--ink-soft);margin-top:4px}.authorbox .c a{color:var(--red);text-decoration:none;font-weight:700}
+  .authorbox .disc{font-size:10.5px;color:var(--ink-soft);margin-top:5px;font-style:italic}
+  footer{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .legal{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font-size:10.5px;color:var(--ink-soft);line-height:1.65}
+  .legal h5{font-size:10.5px;color:var(--gold-brown);font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin:0 0 3px}
+  .legal p{margin-bottom:9px}.legal .cpy{font-weight:700;color:var(--ink);margin-bottom:0}
+
+  @media print{body{background:#fff}.no-print{display:none!important}.panel{display:block!important}.card,.compare,.proj,.headline,.linkband,.authorbox,.cmb-card,.cmb-flow{box-shadow:none}}
+</style>
+</head>
+<body data-lang="zh">
+<div class="wrap">
+
+  <header>
+    <div class="langbar no-print"><button data-lang-btn="zh" class="on">中文</button><button data-lang-btn="en">EN</button></div>
+    <div class="eyebrow">EU CBAM × Taiwan Carbon Fee · Integrated Offline Estimator</div>
+    <h1 data-i18n="title"></h1>
+  </header>
+
+  <!-- COMMON BAND -->
+  <div class="cmn">
+    <div class="field"><label><span data-i18n="c_entity"></span></label><input id="cmnEntity" data-i18n-ph="c_entity_ph"></div>
+    <div class="field"><label><span data-i18n="c_year"></span></label><input id="cmnYear" type="number" value="2025"></div>
+    <div class="field"><label><span data-i18n="c_fx"></span> <span class="hint" data-i18n="c_fx_h"></span></label><input id="cmnFx" type="number" step="any" value="35.0"></div>
+    <div class="linktog">
+      <div class="lab"><span data-i18n="c_link"></span><small data-i18n="c_link_h"></small></div>
+      <label class="switch"><input type="checkbox" id="linkTog" checked><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabbar no-print">
+    <button data-tab="tw" class="on" data-i18n="tab_tw"></button>
+    <button data-tab="cb" data-i18n="tab_cb"></button>
+    <button data-tab="cmb" data-i18n="tab_cmb"></button>
+  </div>
+
+  <!-- ============ TAB: TAIWAN ============ -->
+  <div class="panel on" id="panel-tw">
+    <div class="grid">
+      <section class="card">
+        <h2><span class="num">1</span><span data-i18n="tw_in"></span></h2>
+        <div class="field"><label><span data-i18n="tw_s1"></span> <span class="hint" data-i18n="tw_s1h"></span></label><input type="number" id="tw_scope1" min="0" step="any" value="30000"></div>
+        <div class="field"><label><span data-i18n="tw_s2"></span> <span class="hint" data-i18n="tw_s2h"></span></label><input type="number" id="tw_scope2" min="0" step="any" value="0"><div class="note-inline" id="tw_eTotal"></div></div>
+        <div class="field">
+          <div class="toggle-row"><div class="lab"><span data-i18n="tw_leak"></span><small data-i18n="tw_leakh"></small></div><label class="switch"><input type="checkbox" id="tw_leakTog"><span class="slider"></span></label></div>
+          <div class="note-inline" data-i18n="tw_leakdef"></div>
+        </div>
+        <div class="field" id="tw_phaseField" style="display:none"><label><span data-i18n="tw_phase"></span></label>
+          <div class="seg" id="tw_phaseSeg"><button type="button" data-p="1" class="on" data-i18n="tw_ph1"></button><button type="button" data-p="2" data-i18n="tw_ph2"></button><button type="button" data-p="3" data-i18n="tw_ph3"></button></div></div>
+        <div class="field" id="tw_kField"><label><span data-i18n="tw_k"></span> <span class="hint" data-i18n="tw_kh"></span></label><input type="number" id="tw_kval" min="0" step="any" value="25000"></div>
+        <div class="field"><label data-i18n="tw_rate"></label>
+          <div class="seg" id="tw_rateSeg"><button type="button" data-r="300" class="on" data-i18n="tw_rgen"></button><button type="button" data-r="100" data-i18n="tw_rb"></button><button type="button" data-r="50" data-i18n="tw_ra"></button></div>
+          <div class="note-inline" data-i18n="tw_ratenote"></div></div>
+        <div class="field"><label><span data-i18n="tw_dom"></span> <span class="hint" data-i18n="tw_domh"></span></label>
+          <div class="row2"><input type="number" id="tw_domCredit" min="0" step="any" value="0"><select id="tw_domRatio"><option value="1.2" data-i18n-opt="tw_rvol"></option><option value="0.3" data-i18n-opt="tw_rearly"></option></select></div></div>
+        <div class="field"><label><span data-i18n="tw_ovs"></span> <span class="hint" data-i18n="tw_ovsh"></span></label><input type="number" id="tw_ovsCredit" min="0" step="any" value="0"><div class="note-inline" id="tw_ovsNote"></div></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span><span data-i18n="tw_out"></span></h2>
+        <div class="headline"><div class="lab" data-i18n="tw_fee"></div><div class="big" id="tw_feeV">NT$0</div><div class="sub" id="tw_rateV"></div></div>
+        <div class="flow">
+          <div class="step"><div class="dot">A</div><div class="t"><span data-i18n="tw_ra_"></span><small data-i18n="tw_ras"></small></div><div class="v" id="tw_E">0</div></div>
+          <div class="step factor"><div class="dot">B</div><div class="t"><span data-i18n="tw_rb_"></span><small id="tw_Bsub"></small></div><div class="v" id="tw_base">0</div></div>
+          <div class="step credit"><div class="dot">C</div><div class="t"><span data-i18n="tw_rc"></span><small data-i18n="tw_rcs"></small></div><div class="v" id="tw_ded">− 0</div></div>
+          <div class="step"><div class="dot">D</div><div class="t"><span data-i18n="tw_rd"></span><small data-i18n="tw_rds"></small></div><div class="v" id="tw_charged">0</div></div>
+        </div>
+        <div class="perton"><span data-i18n="tw_eff"></span><span><b id="tw_effV">NT$0</b> <span class="eu" id="tw_effEurV"></span></span></div>
+      </section>
+    </div>
+
+    <section class="compare">
+      <h2 data-i18n="tw_cmpT"></h2><div class="csub" data-i18n="tw_cmpS"></div>
+      <div class="cbars" id="tw_cbars"></div>
+    </section>
+
+    <details class="ref"><summary data-i18n="tw_refT"></summary><div class="ref-body" id="tw_refBody"></div></details>
+  </div>
+
+  <!-- ============ TAB: CBAM ============ -->
+  <div class="panel" id="panel-cb">
+    <div class="grid">
+      <section class="card">
+        <h2><span class="num">1</span><span data-i18n="cb_in"></span></h2>
+        <div class="field"><label><span data-i18n="cb_prod"></span></label><select id="cb_product"></select></div>
+        <div class="field"><label><span data-i18n="cb_ctry"></span></label><select id="cb_country"></select>
+          <div class="pricequick no-print"><button class="mini" id="cb_loadBtn" data-i18n="cb_load"></button><button class="mini" id="cb_importBtn" data-i18n="cb_import"></button><input type="file" id="cb_csvFile" accept=".csv" style="display:none"></div>
+          <div class="note-inline" id="cb_defHint" style="color:var(--gold-brown)"></div></div>
+        <div class="field"><label data-i18n="cb_src"></label>
+          <div class="seg" id="cb_src"><button type="button" data-v="actual" class="on" data-i18n="cb_actual"></button><button type="button" data-v="default" data-i18n="cb_default"></button></div>
+          <div class="note-inline" id="cb_srcNote"></div></div>
+        <div class="field"><label><span data-i18n="cb_qty"></span></label><div class="row-unit"><input type="number" id="cb_qty" min="0" step="any" value="1000"><span class="unit-tag" id="cb_qtyUnit"></span></div></div>
+        <div class="field">
+          <div class="toggle-row"><div class="lab"><span data-i18n="cb_complex"></span><small data-i18n="cb_complexh"></small></div><label class="switch"><input type="checkbox" id="cb_complexTog"><span class="slider"></span></label></div>
+          <div class="precwrap" id="cb_precwrap">
+            <div class="field" style="margin:14px 0 10px"><label><span data-i18n="cb_own"></span> <span class="hint" data-i18n="cb_ownh"></span></label><input type="number" id="cb_ownInt" min="0" step="any" value="0.2"></div>
+            <label style="font-size:12.5px;font-weight:700" data-i18n="cb_prec"></label>
+            <table class="prec-table"><thead><tr><th data-i18n="cb_pname"></th><th data-i18n="cb_pqty"></th><th data-i18n="cb_pint"></th><th></th></tr></thead><tbody id="cb_precBody"></tbody></table>
+            <button class="mini no-print" id="cb_addPrec" data-i18n="cb_addprec"></button>
+            <div style="margin-top:8px;font-size:12px;color:var(--ink-soft);text-align:right"><span data-i18n="cb_psub"></span> <b id="cb_precSub">0</b> tCO₂e</div>
+          </div>
+        </div>
+        <div class="field" id="cb_simpleIntField"><label><span data-i18n="cb_int"></span> <span class="hint" data-i18n="cb_inth"></span> <span id="cb_intUnit"></span></label><input type="number" id="cb_intensity" min="0" step="any" value="2.00"><div class="note-inline" data-i18n="cb_intnote"></div></div>
+        <div class="field"><label><span data-i18n="cb_year"></span> <span class="hint" data-i18n="cb_yearh"></span></label><select id="cb_year"></select></div>
+        <div class="field"><label><span data-i18n="cb_eua"></span> <span class="hint" data-i18n="cb_euah"></span></label><input type="number" id="cb_eua" min="0" step="any" value="75.28">
+          <div class="pricequick no-print"><button class="chip" data-price="75.36" data-i18n="cb_q1"></button><button class="chip" data-price="75.28" data-i18n="cb_q2"></button></div></div>
+        <div class="field"><label><span data-i18n="cb_abroad"></span> <span class="hint" data-i18n="cb_abroadh"></span></label><input type="number" id="cb_abroad" min="0" step="any" value="0"><div class="note-inline" id="cb_abroadNote"></div></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span><span data-i18n="cb_out"></span></h2>
+        <div class="headline"><div class="lab" data-i18n="cb_cost"></div><div class="big" id="cb_costEur">€0</div><div class="sub" id="cb_costTwd">≈ NT$0</div></div>
+        <div class="flow">
+          <div class="step"><div class="dot">A</div><div class="t"><span data-i18n="cb_ra"></span><small id="cb_rAsub"></small></div><div class="v" id="cb_emis">0</div></div>
+          <div class="step factor"><div class="dot">B</div><div class="t"><span data-i18n="cb_rb"></span><small id="cb_rFactorLab"></small></div><div class="v" id="cb_liable">0</div></div>
+          <div class="step credit"><div class="dot">C</div><div class="t"><span data-i18n="cb_rc"></span><small id="cb_rcS"></small></div><div class="v" id="cb_credit">− 0</div></div>
+          <div class="step"><div class="dot">D</div><div class="t"><span data-i18n="cb_rd"></span><small data-i18n="cb_rds"></small></div><div class="v" id="cb_net">0</div></div>
+        </div>
+        <div class="perton"><span data-i18n="cb_perton"></span><b id="cb_perTon">€0</b></div>
+        <div class="actions no-print"><button class="btn" id="cb_addBtn" data-i18n="cb_addpf"></button></div>
+      </section>
+    </div>
+
+    <section class="proj">
+      <div class="proj-head"><h2 data-i18n="cb_projT"></h2><span class="asof" id="cb_projTotal"></span></div>
+      <div class="proj-sub" data-i18n="cb_projS"></div>
+      <div class="chartwrap"><svg class="chart" id="cb_projChart" viewBox="0 0 760 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+    </section>
+
+    <section class="compare">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+        <h2 style="margin:0" data-i18n="cb_pfT"></h2>
+        <div class="actions no-print" style="margin:0"><button class="btn" id="cb_csvBtn" data-i18n="cb_csv"></button><button class="btn" id="cb_printBtn" data-i18n="cb_print"></button><button class="btn" id="cb_clearBtn" data-i18n="cb_clear"></button></div>
+      </div>
+      <div id="cb_tableHost"></div>
+    </section>
+
+    <details class="ref"><summary data-i18n="cb_refT"></summary><div class="ref-body" id="cb_refBody"></div></details>
+  </div>
+
+  <!-- ============ TAB: COMBINED ============ -->
+  <div class="panel" id="panel-cmb">
+    <div class="cmb-grid">
+      <div class="cmb-card tw"><h3 data-i18n="cmb_tw"></h3><div id="cmb_twBody"></div></div>
+      <div class="cmb-card cb"><h3 data-i18n="cmb_cb"></h3><div id="cmb_cbBody"></div></div>
+    </div>
+    <div class="cmb-flow">
+      <h3 data-i18n="cmb_flowT"></h3>
+      <div class="flowline" id="cmb_flow"></div>
+      <div class="note-inline" style="margin-top:14px" data-i18n="cmb_note"></div>
+    </div>
+  </div>
+
+  <!-- LINK BAND (persistent) -->
+  <div class="linkband" id="linkband">
+    <div class="lh"><span data-i18n="lk_h"></span><span class="badge" id="lk_state"></span></div>
+    <div class="lrow" id="lk_row"></div>
+    <div class="lnote" data-i18n="lk_note"></div>
+  </div>
+
+  <div class="authorbox"><div class="ini">王</div><div>
+    <div class="n" data-i18n="au_name"></div><div class="r" data-i18n="au_role"></div>
+    <div class="c">+886 912 258 118 · tommyrwang@outlook.com · <a href="https://linkedin.com/in/wangtaoru" target="_blank" rel="noopener">linkedin.com/in/wangtaoru</a></div>
+    <div class="disc" data-i18n="au_disc"></div></div></div>
+  <div class="legal">
+    <h5 data-i18n="lg_disc_t"></h5>
+    <p data-i18n="disc_full"></p>
+    <h5 data-i18n="lg_lic_t"></h5>
+    <p data-i18n="lic_full"></p>
+    <p class="cpy" data-i18n="cpy"></p>
+  </div>
+  <footer><span data-i18n="foot_l"></span><span data-i18n="foot_r"></span></footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let lang="zh";
+
+/* ===== shared data ===== */
+const CBAM_FACTORS={2026:.025,2027:.05,2028:.10,2029:.225,2030:.485,2031:.615,2032:.735,2033:.86,2034:1.00};
+const COEF={1:0.2,2:0.4,3:0.6};
+function cbMarkup(mk,y){ if(mk==="fert")return .01; if(mk==="elec")return 0; return y<=2026?.10:y<=2027?.20:.30; }
+const PRODUCTS={cement:{zh:"水泥",en:"Cement",unit:"t",mk:"std"},steel:{zh:"鋼鐵",en:"Iron & Steel",unit:"t",mk:"std"},aluminium:{zh:"鋁",en:"Aluminium",unit:"t",mk:"std"},fertiliser:{zh:"化肥",en:"Fertilisers",unit:"t",mk:"fert"},electricity:{zh:"電力",en:"Electricity",unit:"MWh",mk:"elec"},hydrogen:{zh:"氫",en:"Hydrogen",unit:"t",mk:"std"}};
+const COUNTRIES={CN:{zh:"中國",en:"China"},IN:{zh:"印度",en:"India"},TR:{zh:"土耳其",en:"Türkiye"},RU:{zh:"俄羅斯",en:"Russia"},KR:{zh:"南韓",en:"South Korea"},UA:{zh:"烏克蘭",en:"Ukraine"},VN:{zh:"越南",en:"Vietnam"},TW:{zh:"台灣",en:"Taiwan"},US:{zh:"美國",en:"US"},JP:{zh:"日本",en:"Japan"},BR:{zh:"巴西",en:"Brazil"},ID:{zh:"印尼",en:"Indonesia"},TH:{zh:"泰國",en:"Thailand"},EG:{zh:"埃及",en:"Egypt"},OTHER:{zh:"其他國家與地區",en:"Other"}};
+const DEFAULTS={steel:{CN:[2.90,0.28],IN:[3.20,0.40],TR:[1.60,0.20],RU:[2.20,0.22],KR:[2.00,0.22],UA:[2.30,0.22],VN:[2.60,0.30],TW:[2.00,0.30],US:[1.70,0.20],JP:[1.90,0.22],BR:[1.50,0.15],ID:[2.70,0.32],TH:[2.50,0.30],OTHER:[2.90,0.30]},cement:{CN:[0.75,0.05],IN:[0.55,0.05],TR:[0.70,0.05],VN:[0.68,0.05],TW:[0.72,0.05],US:[0.78,0.06],EG:[0.66,0.05],OTHER:[0.80,0.06]},aluminium:{CN:[1.90,14.5],IN:[2.00,15.0],RU:[1.70,4.5],TR:[1.85,9.0],KR:[1.80,8.5],TW:[1.85,7.5],US:[1.75,5.0],OTHER:[1.85,12.0]},fertiliser:{CN:[2.60,0.30],RU:[2.10,0.20],EG:[2.30,0.25],TR:[2.40,0.25],US:[2.20,0.22],OTHER:[2.80,0.30]},hydrogen:{CN:[10.0,0.50],US:[9.5,0.40],OTHER:[11.0,0.50]},electricity:{CN:[0.65,0],IN:[0.71,0],KR:[0.46,0],VN:[0.50,0],TW:[0.50,0],TR:[0.40,0],UA:[0.30,0],OTHER:[0.50,0]}};
+
+/* ===== i18n ===== */
+const T={
+ title:{zh:'CBAM × 台灣碳費 整合試算平台<span class="en">Integrated CBAM & Taiwan Carbon-Fee Estimator · offline</span>',en:'CBAM × Taiwan Carbon Fee · Integrated Estimator<span class="en">歐盟碳邊境 × 台灣碳費 · 離線整合</span>'},
+ c_entity:{zh:"事業 / 公司名稱",en:"Entity / company"}, c_entity_ph:{zh:"(選填，顯示於報表)",en:"(optional, shown on reports)"},
+ c_year:{zh:"報告年度",en:"Reporting year"},
+ c_fx:{zh:"EUR ⇌ TWD 匯率",en:"EUR ⇌ TWD rate"}, c_fx_h:{zh:"· 1 EUR = ? TWD，兩系統共用",en:"· 1 EUR = ? TWD, shared"},
+ c_link:{zh:"折抵連動",en:"Deduction link"}, c_link_h:{zh:"台灣等效碳價 → CBAM 折抵",en:"TW effective price → CBAM"},
+ tab_tw:{zh:"台灣碳費",en:"Taiwan Carbon Fee"}, tab_cb:{zh:"CBAM",en:"CBAM"}, tab_cmb:{zh:"整合對照",en:"Combined view"},
+ /* TW */
+ tw_in:{zh:"台灣碳費 · 輸入",en:"Taiwan Fee · Inputs"}, tw_out:{zh:"台灣碳費 · 結果",en:"Taiwan Fee · Results"},
+ tw_s1:{zh:"範疇一 直接排放",en:"Scope 1 direct"}, tw_s1h:{zh:"· tCO₂e/年",en:"· tCO₂e/yr"},
+ tw_s2:{zh:"範疇二 外購電力",en:"Scope 2 electricity"}, tw_s2h:{zh:"· tCO₂e/年",en:"· tCO₂e/yr"},
+ tw_leak:{zh:"高碳洩漏風險行業",en:"High carbon-leakage sector"}, tw_leakh:{zh:"須核定自主減量計畫;不扣門檻、乘風險係數",en:"Approved plan; no threshold, apply coefficient"},
+ tw_leakdef:{zh:'兩類:<b>類別一</b>正面表列 17 行業(鋼鐵、水泥、煉油、化學材料、動植物油脂、銅、紙漿、人纖、塑膠、玻璃、紡紗、織布、肥料、印刷電路板、光電材料、電腦週邊、資料儲存媒體);<b>類別二</b>個案:碳費占毛利 ≥30% 或毛利負值、產品遭反傾銷稅、114–115 受美國對等關稅顯著影響。',en:'Two categories: <b>Cat.1</b> positive list of 17 sectors; <b>Cat.2</b> case-by-case (fee ≥30% of gross profit or negative, anti-dumping duty, or materially hit by US 2025–26 tariffs).'},
+ tw_phase:{zh:"碳洩漏係數(期別)",en:"Leakage coefficient (phase)"}, tw_ph1:{zh:'第一期<small>×0.2</small>',en:'Phase 1<small>×0.2</small>'}, tw_ph2:{zh:'第二期<small>×0.4</small>',en:'Phase 2<small>×0.4</small>'}, tw_ph3:{zh:'第三期<small>×0.6</small>',en:'Phase 3<small>×0.6</small>'},
+ tw_k:{zh:"起徵門檻 K 值",en:"Levy threshold K"}, tw_kh:{zh:"· 現行 25,000",en:"· currently 25,000"},
+ tw_rate:{zh:"適用費率",en:"Rate"}, tw_rgen:{zh:'一般<small>NT$300</small>',en:'General<small>NT$300</small>'}, tw_rb:{zh:'優惠 B<small>NT$100</small>',en:'Pref. B<small>NT$100</small>'}, tw_ra:{zh:'優惠 A<small>NT$50</small>',en:'Pref. A<small>NT$50</small>'},
+ tw_ratenote:{zh:"優惠費率須提自主減量計畫達 2030 目標;未達改按一般費率追繳。",en:"Preferential rates need an approved 2030 plan; missing reverts to general rate."},
+ tw_dom:{zh:"國內減量額度",en:"Domestic credits"}, tw_domh:{zh:"· 噸，上限 10%",en:"· t, cap 10%"}, tw_rvol:{zh:"自願/抵換 ×1.2",en:"Voluntary ×1.2"}, tw_rearly:{zh:"先期專案 ×0.3",en:"Early ×0.3"},
+ tw_ovs:{zh:"國外減量額度",en:"Foreign credits"}, tw_ovsh:{zh:"· 噸，×1.2，上限 5%",en:"· t, ×1.2, cap 5%"},
+ tw_ovsdis:{zh:"高碳洩漏行業不得使用國外額度。",en:"Not allowed for leakage sectors."},
+ tw_fee:{zh:"應繳碳費",en:"Carbon fee due"}, tw_ra_:{zh:"年排放量",en:"Annual emissions"}, tw_ras:{zh:"範疇一+二",en:"scope 1+2"},
+ tw_rb_:{zh:"收費排放量(未扣抵)",en:"Chargeable (pre-offset)"}, tw_rc:{zh:"減量額度扣抵",en:"Offset deduction"}, tw_rcs:{zh:"國內+國外，受上限",en:"capped"},
+ tw_rd:{zh:"收費排放量(淨)",en:"Chargeable (net)"}, tw_rds:{zh:"× 費率 = 碳費",en:"× rate = fee"},
+ tw_eff:{zh:"等效碳價(碳費÷年排放)",en:"Effective price (fee÷emissions)"},
+ tw_cmpT:{zh:"三費率對照 · 自主減量省費效果",en:"Three-rate comparison"}, tw_cmpS:{zh:"固定目前排放與設定，比較三種費率下的應繳碳費。",en:"Fee under each rate, current settings held."},
+ tw_cgen:{zh:"一般 300",en:"General 300"}, tw_cb:{zh:"優惠 B 100",en:"Pref. B 100"}, tw_ca:{zh:"優惠 A 50",en:"Pref. A 50"}, tw_csave:{zh:"省 ",en:"saves "}, tw_ccur:{zh:"目前適用",en:"current"},
+ tw_refT:{zh:"台灣碳費 · 方法與官方來源",en:"Taiwan fee · method & sources"},
+ /* CBAM */
+ cb_in:{zh:"CBAM · 輸入",en:"CBAM · Inputs"}, cb_out:{zh:"CBAM · 結果",en:"CBAM · Results"},
+ cb_prod:{zh:"產品類別",en:"Product"}, cb_ctry:{zh:"原產國",en:"Country of origin"}, cb_load:{zh:"載入預設值",en:"Load defaults"},
+ cb_src:{zh:"資料來源",en:"Data source"}, cb_actual:{zh:"實際查證數據",en:"Verified actual"}, cb_default:{zh:"預設值",en:"Default values"},
+ cb_qty:{zh:"進口數量",en:"Import quantity"}, cb_complex:{zh:"複雜商品(含前驅物)",en:"Complex good (precursors)"}, cb_complexh:{zh:"鋼、鋁製品前驅物須計入",en:"steel/aluminium precursors count"},
+ cb_own:{zh:"自身製程排放強度",en:"Own-process intensity"}, cb_ownh:{zh:"· tCO₂e/單位",en:"· tCO₂e/unit"},
+ cb_prec:{zh:"上游前驅物",en:"Precursors"}, cb_pname:{zh:"前驅物",en:"Precursor"}, cb_pqty:{zh:"投入量(t)",en:"Qty (t)"}, cb_pint:{zh:"排放強度",en:"Intensity"}, cb_addprec:{zh:"＋ 新增前驅物",en:"+ Add"}, cb_psub:{zh:"前驅物小計",en:"Subtotal"},
+ cb_int:{zh:"內含排放強度",en:"Embedded intensity"}, cb_inth:{zh:"· 直接+間接，tCO₂e/",en:"· direct+indirect, tCO₂e/"}, cb_intnote:{zh:"請以官方預設值或查證值覆寫。",en:"Overwrite with official/verified data."},
+ cb_year:{zh:"CBAM 合規年度",en:"CBAM compliance year"}, cb_yearh:{zh:"· 對應係數",en:"· sets factor"},
+ cb_eua:{zh:"CBAM 憑證價格",en:"Certificate price"}, cb_euah:{zh:"· €/tCO₂",en:"· €/tCO₂"}, cb_q1:{zh:"官方 Q1 2026 €75.36",en:"Q1 2026 €75.36"}, cb_q2:{zh:"官方 Q2 2026 €75.28",en:"Q2 2026 €75.28"},
+ cb_abroad:{zh:"原產國已付碳價",en:"Carbon price paid abroad"}, cb_abroadh:{zh:"· €/tCO₂，可折抵",en:"· €/tCO₂, deductible"},
+ cb_cost:{zh:"應繳憑證碳成本",en:"Certificate cost"}, cb_ra:{zh:"內含排放總量",en:"Total embedded"}, cb_rb:{zh:"CBAM 係數後應計",en:"After CBAM factor"}, cb_rc:{zh:"原產國碳價折抵",en:"Carbon-abroad credit"}, cb_rd:{zh:"應繳憑證淨額",en:"Net certificates"}, cb_rds:{zh:"不小於 0",en:"floored at 0"}, cb_perton:{zh:"每單位產品碳成本",en:"Cost per unit"},
+ cb_projT:{zh:"九年成本展望 2026–2034",en:"Nine-year outlook 2026–2034"}, cb_projS:{zh:"固定目前條件，套用各年度 CBAM 係數，呈現免費配額退場的成本斜坡。",en:"Cost ramp as free allocation phases out, current inputs held."}, cb_projtot:{zh:"九年累計 ",en:"9-yr cumulative "},
+ cb_refT:{zh:"CBAM · 方法與參數",en:"CBAM · method & parameters"},
+ cb_import:{zh:"匯入官方 CSV",en:"Import official CSV"}, cb_addpf:{zh:"加入曝險彙總 ▾",en:"Add to portfolio ▾"},
+ cb_pfT:{zh:"曝險彙總 · Portfolio",en:"Portfolio"}, cb_csv:{zh:"匯出 CSV",en:"Export CSV"}, cb_clear:{zh:"清空",en:"Clear"}, cb_print:{zh:"列印 / PDF",en:"Print / PDF"},
+ cb_pfEmpty:{zh:"尚無項目 — 於上方設定條件後按「加入曝險彙總」，即可累計多筆料號的總碳成本。",en:"No items yet — set inputs above and press \"Add to portfolio\" to accumulate total exposure."},
+ th_prod:{zh:"產品",en:"Product"}, th_ctry:{zh:"原產國",en:"Origin"}, th_year:{zh:"年度",en:"Year"}, th_qty:{zh:"數量",en:"Qty"}, th_emis:{zh:"內含排放",en:"Embedded"}, th_net:{zh:"應繳憑證",en:"Certs"}, th_eur:{zh:"淨成本 €",en:"Net €"}, th_twd:{zh:"淨成本 NT$",en:"Net NT$"}, th_total:{zh:"合計",en:"Total"},
+ cb_cert:{zh:" 張",en:""}, cb_confirmClear:{zh:"清空所有彙總項目？",en:"Clear all portfolio items?"}, cb_noExport:{zh:"目前沒有可匯出的項目。",en:"Nothing to export."}, cb_imported:{zh:" 筆官方預設值已匯入。",en:" default rows imported."}, cb_csvFail:{zh:"CSV 解析失敗：",en:"CSV parse failed: "},
+ /* combined */
+ cmb_tw:{zh:"台灣碳費",en:"Taiwan Carbon Fee"}, cmb_cb:{zh:"CBAM",en:"CBAM"}, cmb_flowT:{zh:"折抵連動",en:"Deduction linkage"},
+ cmb_note:{zh:"台灣等效碳價(碳費÷年排放)換算為 €/tCO₂e 後，作為 CBAM「原產國已付碳價」折抵。兩者概念上同為碳價率，惟涵蓋範圍(全廠 vs 特定產品)不同;實際折抵承認以歐盟實施細則為準。",en:"TW effective price (fee÷emissions) in €/tCO₂e feeds CBAM's 'carbon price paid abroad'. Both are a carbon-price rate but cover different scopes (whole entity vs specific product); actual recognition follows EU implementing acts."},
+ cmb_lfee:{zh:"應繳碳費",en:"Fee due"}, cmb_leff:{zh:"等效碳價",en:"Effective price"}, cmb_lgross:{zh:"CBAM 毛成本",en:"CBAM gross"}, cmb_lded:{zh:"折抵",en:"Deduction"}, cmb_lnet:{zh:"CBAM 淨成本",en:"CBAM net"},
+ fb_tw:{zh:"台灣等效碳價",en:"TW effective price"}, fb_ded:{zh:"CBAM 折抵",en:"CBAM deduction"}, fb_net:{zh:"CBAM 淨成本",en:"CBAM net cost"},
+ /* link band */
+ lk_h:{zh:"折抵連動摘要",en:"Deduction linkage"}, lk_on:{zh:"連動中",en:"linked"}, lk_off:{zh:"已關閉",en:"off"},
+ lk_note:{zh:"關閉「折抵連動」即可在 CBAM 分頁手動輸入原產國已付碳價。",en:"Turn off the link to enter the CBAM carbon-price-abroad manually."},
+ lk_tw:{zh:"台灣等效碳價",en:"TW effective"}, lk_ded:{zh:"CBAM 折抵",en:"CBAM deduction"}, lk_net:{zh:"CBAM 淨成本",en:"CBAM net"},
+ /* footer */
+ disc:{zh:"本平台為概算與教育用途。台灣碳費依環境部 114 年生效制度、CBAM 依正式期(2026 起)簡化模型;折抵之實際承認、官方預設值與規則細節，均以歐盟與環境部官方公告為準。正式申報之排放須經查證。",en:"For estimation and education only. Taiwan fee per MOENV (2025), CBAM per the definitive period (from 2026), simplified; actual deduction recognition, official default values and rule details follow EU and MOENV notices. Reported emissions require verification."},
+ au_name:{zh:"王韜儒 Tommy Wang",en:"Tommy Wang 王韜儒"}, au_role:{zh:"企業永續 · ESG 策略 · 政策研究 ｜ ISO 14064-1 主導查證員",en:"Corporate Sustainability · ESG Strategy · Policy Research | ISO 14064-1 Lead Verifier"},
+ au_disc:{zh:"本平台為個人專案，立場與內容與任職機構無關;僅供概算與教育用途，非合規申報依據。",en:"A personal project, independent of the author's employer; for estimation only, not a basis for compliance filing."},
+ lg_disc_t:{zh:"免責聲明",en:"Disclaimer"}, lg_lic_t:{zh:"授權",en:"License"},
+ disc_full:{zh:"本平台為個人專案，僅供概算與教育用途，不構成法律、財稅、合規或查證意見，亦非任何合規申報之依據。台灣碳費依環境部 114 年生效制度、CBAM 依正式期(2026 起)之簡化模型;內建數值為示意值，折抵之實際承認、官方預設值、費率與規則細節，均以歐盟及環境部官方最新公告為準，使用前請自行核對。本平台全程於使用者瀏覽器本機運算，不蒐集、不儲存、不傳送任何資料。作者對因使用本平台所生之任何直接或間接損失不負擔保責任(as-is, no warranty)。資料更新:2026 年 7 月。",
+            en:"This platform is a personal project for estimation and education only. It does not constitute legal, tax, compliance or verification advice, and is not a basis for any regulatory filing. The Taiwan carbon fee follows the MOENV scheme effective 2025 and CBAM the definitive period (from 2026), as simplified models; built-in figures are illustrative, and the actual recognition of the deduction, official default values, rates and rule details follow the latest official EU and MOENV notices — verify before use. All computation runs locally in your browser; no data is collected, stored or transmitted. The author accepts no liability for any direct or indirect loss arising from use of this platform (provided as-is, without warranty). Data updated: Jul 2026."},
+ lic_full:{zh:"本平台依 MIT 授權釋出。歡迎自由使用、複製、修改與散布，惟須保留本著作權與授權聲明。本軟體按「現狀」提供，不附任何明示或默示之擔保;作者不就任何索賠、損害或其他責任負責。",
+           en:"Released under the MIT License. Permission is granted to use, copy, modify and distribute freely, provided this copyright and license notice is retained. The software is provided \"as is\", without warranty of any kind; the author is not liable for any claim, damages or other liability."},
+ cpy:{zh:"© 2026 王韜儒 Tommy Wang · MIT License",en:"© 2026 Tommy Wang 王韜儒 · MIT License"},
+ foot_l:{zh:"CBAM × 台灣碳費 整合試算平台",en:"CBAM × Taiwan Carbon Fee · Integrated Estimator"}, foot_r:{zh:"個人專案 · 2026",en:"Personal project · 2026"},
+};
+const REF_TW={zh:`<h4>核心公式</h4><code>碳費 = 收費排放量 × 費率</code><br><code>收費排放量 =（年排放量 − K)× 調整係數 − 額度扣抵</code>
+ <p style="margin-top:8px">非高碳洩漏:K=25,000、係數=1;高碳洩漏:K=0、係數=0.2/0.4/0.6，不扣門檻。</p>
+ <h4>費率</h4><table><tr><th>費率</th><th>NT$/t</th><th>條件</th></tr><tr><td>一般</td><td>300</td><td>未提/未過自主減量</td></tr><tr><td>優惠 B</td><td>100</td><td>技術標竿</td></tr><tr><td>優惠 A</td><td>50</td><td>SBTi 行業別</td></tr></table>
+ <h4>減量額度(兩層限制)</h4><p>國內 ×1.2(先期 0.3)，上限 10%;國外 ×1.2，上限 5%，非高碳洩漏才可用。</p>
+ <h4>官方來源</h4><ul>
+ <li><a href="https://www.cca.gov.tw/affairs/carbon-fee-fund/2301.html" target="_blank" rel="noopener">環境部氣候變遷署 · 碳費專區</a></li>
+ <li><a href="https://oaout.moenv.gov.tw/law/LawContent.aspx?id=GL007914" target="_blank" rel="noopener">碳費收費辦法</a><span class="src">§5 公式、§6 高碳洩漏係數</span></li>
+ <li><a href="https://oaout.moenv.gov.tw/law/LawContent.aspx?id=GL007955" target="_blank" rel="noopener">高碳洩漏風險者審核原則</a></li>
+ <li><a href="https://enews.moenv.gov.tw/Page/3B3C62C78849F32F/3a0a408a-33e5-4a0d-9939-23e8222c5284" target="_blank" rel="noopener">環境部公告「碳費徵收費率」</a></li></ul>`,
+ en:`<h4>Core formula</h4><code>Fee = chargeable × rate</code><br><code>Chargeable =（emissions − K)× coefficient − offsets</code>
+ <p style="margin-top:8px">Non-leakage: K=25,000, coef=1; leakage: K=0, coef=0.2/0.4/0.6, no threshold.</p>
+ <h4>Rates</h4><table><tr><th>Rate</th><th>NT$/t</th><th>Condition</th></tr><tr><td>General</td><td>300</td><td>no approved plan</td></tr><tr><td>Pref. B</td><td>100</td><td>tech benchmark</td></tr><tr><td>Pref. A</td><td>50</td><td>SBTi sector</td></tr></table>
+ <h4>Offset credits (two caps)</h4><p>Domestic ×1.2 (early 0.3), cap 10%; foreign ×1.2, cap 5%, non-leakage only.</p>
+ <h4>Official sources</h4><ul>
+ <li><a href="https://www.cca.gov.tw/affairs/carbon-fee-fund/2301.html" target="_blank" rel="noopener">MOENV Climate Change Administration · Carbon Fee</a></li>
+ <li><a href="https://oaout.moenv.gov.tw/law/LawContent.aspx?id=GL007914" target="_blank" rel="noopener">Carbon Fee Collection Regulations</a><span class="src">§5 formula, §6 coefficient</span></li>
+ <li><a href="https://oaout.moenv.gov.tw/law/LawContent.aspx?id=GL007955" target="_blank" rel="noopener">Review Principles · high carbon-leakage</a></li>
+ <li><a href="https://enews.moenv.gov.tw/Page/3B3C62C78849F32F/3a0a408a-33e5-4a0d-9939-23e8222c5284" target="_blank" rel="noopener">MOENV notice · fee rates</a></li></ul>`};
+const REF_CB={zh:`<h4>四層公式</h4><code>碳成本 =〔(內含排放 × CBAM 係數) − 折抵〕× 憑證價格</code>
+ <p style="margin-top:8px">A 內含排放=數量×強度(複雜商品加前驅物);B ×當年度係數(免費配額退場);C 已付碳價÷憑證價換憑證當量扣除;D 淨憑證×憑證價。</p>
+ <h4>CBAM 係數</h4><table><tr><th>年</th><th>係數</th><th>年</th><th>係數</th></tr><tr><td>2026</td><td>2.5%</td><td>2031</td><td>61.5%</td></tr><tr><td>2027</td><td>5%</td><td>2032</td><td>73.5%</td></tr><tr><td>2028</td><td>10%</td><td>2033</td><td>86%</td></tr><tr><td>2029</td><td>22.5%</td><td>2034</td><td>100%</td></tr><tr><td>2030</td><td>48.5%</td><td></td><td></td></tr></table>
+ <h4>預設值加成</h4><p>鋁/鋼/水泥 +10→30%;化肥 +1%;電力採電網係數。查證實測值免加成。內建為示意值，官方以 IR 2025/2621 為準。</p>`,
+ en:`<h4>Four-layer formula</h4><code>Cost = [(embedded × factor) − credit] × certificate price</code>
+ <p style="margin-top:8px">A embedded = qty×intensity (+precursors); B ×year factor; C carbon paid ÷ price as certificate-equivalents; D net × price.</p>
+ <h4>CBAM factor</h4><table><tr><th>Yr</th><th>Factor</th><th>Yr</th><th>Factor</th></tr><tr><td>2026</td><td>2.5%</td><td>2031</td><td>61.5%</td></tr><tr><td>2027</td><td>5%</td><td>2032</td><td>73.5%</td></tr><tr><td>2028</td><td>10%</td><td>2033</td><td>86%</td></tr><tr><td>2029</td><td>22.5%</td><td>2034</td><td>100%</td></tr><tr><td>2030</td><td>48.5%</td><td></td><td></td></tr></table>
+ <h4>Default markup</h4><p>Al/steel/cement +10→30%; fertiliser +1%; electricity grid factor. Verified data avoids markup. Built-in values illustrative; official per IR 2025/2621.</p>`};
+
+/* ===== format ===== */
+const nf=(n,d=0)=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const twd=n=>"NT$"+nf(n,0); const eur=(n,d=0)=>"€"+nf(n,d);
+const fxRate=()=>+$("cmnFx").value||1;   // EUR->TWD
+
+/* ===== state ===== */
+let TW={}, CB={};
+
+/* ===== i18n apply ===== */
+function applyLang(){
+ document.body.setAttribute("data-lang",lang);
+ document.documentElement.lang=lang==="zh"?"zh-Hant":"en";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(T[k])el.innerHTML=T[k][lang];});
+ document.querySelectorAll("[data-i18n-ph]").forEach(el=>{const k=el.getAttribute("data-i18n-ph");if(T[k])el.setAttribute("placeholder",T[k][lang]);});
+ document.querySelectorAll("[data-i18n-opt]").forEach(el=>{const k=el.getAttribute("data-i18n-opt");if(T[k])el.textContent=T[k][lang];});
+ document.querySelectorAll("[data-lang-btn]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-lang-btn")===lang));
+ $("tw_refBody").innerHTML=REF_TW[lang]; $("cb_refBody").innerHTML=REF_CB[lang];
+ cbFillCountries(); cbSyncProduct(); cbSyncSrcNote(); cbRenderPrec();
+ twCalc();
+ if(typeof renderTable==="function")renderTable();
+}
+document.querySelectorAll("[data-lang-btn]").forEach(b=>b.addEventListener("click",()=>{lang=b.getAttribute("data-lang-btn");applyLang();}));
+
+/* ===== tabs ===== */
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+ const t=b.getAttribute("data-tab");
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));
+ ["tw","cb","cmb"].forEach(p=>$("panel-"+p).classList.toggle("on",p===t));
+ if(t==="cmb")renderCombined();
+}));
+
+/* ===== TAIWAN module ===== */
+let twPhase=1, twRate=300;
+function twSeg(id,attr,cb){document.querySelectorAll("#"+id+" button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.remove("on"));b.classList.add("on");cb(b.getAttribute(attr));twCalc();}));}
+twSeg("tw_phaseSeg","data-p",v=>twPhase=+v);
+twSeg("tw_rateSeg","data-r",v=>twRate=+v);
+$("tw_leakTog").addEventListener("change",e=>{const on=e.target.checked;$("tw_phaseField").style.display=on?"block":"none";$("tw_kField").style.display=on?"none":"block";$("tw_ovsCredit").disabled=on;$("tw_ovsNote").innerHTML=on?T.tw_ovsdis[lang]:"";twCalc();});
+function twFeeAt(E,leak,r,K,dom,domR,ovs){const Ke=leak?0:K;const coef=leak?COEF[twPhase]:1;const base=Math.max(0,(E-Ke))*coef;const dd=Math.min(dom*domR,base*0.10);const od=leak?0:Math.min(ovs*1.2,base*0.05);const ch=Math.max(0,base-dd-od);return{base,dd,od,ch,fee:ch*r};}
+function twCompute(){const s1=+$("tw_scope1").value||0,s2=+$("tw_scope2").value||0,E=s1+s2;const leak=$("tw_leakTog").checked;const K=+$("tw_kval").value||0;const dom=+$("tw_domCredit").value||0,domR=+$("tw_domRatio").value,ovs=+$("tw_ovsCredit").value||0;const r=twFeeAt(E,leak,twRate,K,dom,domR,ovs);const effTWD=E>0?r.fee/E:0;const effEur=effTWD/fxRate();return{E,leak,K:leak?0:K,coef:leak?COEF[twPhase]:1,...r,rate:twRate,effTWD,effEur,dom,domR,ovs};}
+function twCalc(){
+ const r=twCompute(); TW=r;
+ $("tw_eTotal").innerHTML=(lang==="zh"?"年排放合計 ":"Total ")+"<b>"+nf(r.E,0)+"</b> tCO₂e"+((r.E<25000&&!r.leak)?(lang==="zh"?"(未達門檻，免徵)":" (below threshold — exempt)"):"");
+ $("tw_feeV").textContent=twd(r.fee);
+ $("tw_rateV").textContent=(lang==="zh"?"費率 ":"Rate ")+"NT$"+r.rate+"/t"+(r.leak?(lang==="zh"?" · 係數 ×"+r.coef:" · ×"+r.coef):"");
+ $("tw_E").textContent=nf(r.E,0)+" tCO₂e";
+ $("tw_Bsub").textContent=r.leak?("(E − 0) × "+r.coef):("(E − "+nf(r.K,0)+") × 1");
+ $("tw_base").textContent=nf(r.base,0)+" tCO₂e";
+ $("tw_ded").textContent="− "+nf(r.dd+r.od,0);
+ $("tw_charged").textContent=nf(r.ch,0)+" tCO₂e";
+ $("tw_effV").textContent=twd(r.effTWD)+" /t";
+ $("tw_effEurV").textContent=fxRate()>0?("≈ €"+nf(r.effEur,2)+"/t"):"";
+ twRenderCompare(r);
+ syncLinkAndCbam();
+}
+["tw_scope1","tw_scope2","tw_kval","tw_domCredit","tw_ovsCredit"].forEach(id=>$(id).addEventListener("input",twCalc));
+$("tw_domRatio").addEventListener("change",twCalc);
+function twRenderCompare(r){const rates=[{r:300,l:T.tw_cgen[lang]},{r:100,l:T.tw_cb[lang]},{r:50,l:T.tw_ca[lang]}];const vals=rates.map(x=>twFeeAt(r.E,r.leak,x.r,r.K,r.dom,r.domR,r.ovs).fee);const maxV=Math.max(1,...vals),gen=vals[0];let h="";rates.forEach((x,i)=>{const hl=x.r===r.rate?" hl":"";const save=gen-vals[i];h+='<div class="cbar'+hl+'"><div class="rl">'+x.l+(x.r===r.rate?' · '+T.tw_ccur[lang]:'')+'</div><div class="rr">NT$'+x.r+'/t</div><div class="rv">'+twd(vals[i])+'</div>'+(save>0?'<div class="rsave">'+T.tw_csave[lang]+twd(save)+'</div>':'<div class="rsave">&nbsp;</div>')+'<div class="track"><div class="fill" style="width:'+(vals[i]/maxV*100).toFixed(0)+'%"></div></div></div>';});$("tw_cbars").innerHTML=h;}
+
+/* ===== CBAM module ===== */
+const cbProd=$("cb_product"),cbCtry=$("cb_country"),cbYear=$("cb_year");
+Object.entries(PRODUCTS).forEach(([k,p])=>{const o=document.createElement("option");o.value=k;o.textContent=p.zh+" "+p.en;cbProd.appendChild(o);});cbProd.value="steel";
+Object.keys(CBAM_FACTORS).forEach(y=>{const o=document.createElement("option");o.value=y;o.textContent=y+" ("+(CBAM_FACTORS[y]*100)+"%)";cbYear.appendChild(o);});cbYear.value="2026";
+function cbFillCountries(){const cur=cbCtry.value;cbCtry.innerHTML="";const prod=cbProd.value;const avail=DEFAULTS[prod]?Object.keys(DEFAULTS[prod]):["OTHER"];const known=["CN","IN","TR","RU","KR","UA","VN","TW"];const extra=avail.filter(c=>!known.includes(c)&&c!=="OTHER").sort();const order=[...known.filter(c=>avail.includes(c)),...extra,...(avail.includes("OTHER")?["OTHER"]:[])];order.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=COUNTRIES[c]?COUNTRIES[c][lang]:c;cbCtry.appendChild(o);});cbCtry.value=avail.includes(cur)?cur:(avail.includes("OTHER")?"OTHER":order[0]||"OTHER");}
+let cbSource="actual";
+document.querySelectorAll("#cb_src button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#cb_src button").forEach(x=>x.classList.remove("on"));b.classList.add("on");cbSource=b.dataset.v;cbSyncSrcNote();if(cbSource==="default")cbLoad(false);else $("cb_defHint").textContent="";cbCalc();}));
+function cbSyncSrcNote(){const y=+cbYear.value,mk=PRODUCTS[cbProd.value].mk,m=cbMarkup(mk,y);$("cb_srcNote").innerHTML=cbSource==="default"?(lang==="zh"?('已套用 '+PRODUCTS[cbProd.value].zh+' '+y+' 加成 <b>+'+(m*100)+'%</b>'):('Applied '+PRODUCTS[cbProd.value].en+' '+y+' markup <b>+'+(m*100)+'%</b>')):(lang==="zh"?'查證實測值，不套用加成。':'Verified data — no markup.');}
+function cbSyncProduct(){const p=PRODUCTS[cbProd.value],u=p.unit==="MWh"?"MWh":(lang==="zh"?"公噸":"t");$("cb_qtyUnit").textContent=u;$("cb_intUnit").textContent=u;}
+cbProd.addEventListener("change",()=>{cbFillCountries();cbSyncProduct();cbSyncSrcNote();if(cbSource==="default")cbLoad(false);cbCalc();});
+cbCtry.addEventListener("change",()=>{if(cbSource==="default")cbLoad(false);else cbCalc();});
+function cbLoad(alertIf){const prod=cbProd.value,ctry=cbCtry.value;const row=(DEFAULTS[prod]&&DEFAULTS[prod][ctry])||(DEFAULTS[prod]&&DEFAULTS[prod].OTHER);if(!row){if(alertIf)alert(lang==="zh"?"此產品尚無內建預設值。":"No built-in default.");$("cb_defHint").textContent="";return;}const total=row[0]+row[1];if($("cb_complexTog").checked)$("cb_ownInt").value=total.toFixed(3);else $("cb_intensity").value=total.toFixed(3);$("cb_defHint").innerHTML=(lang==="zh"?"已帶入 ":"Loaded ")+ctry+" — direct "+row[0]+" + indirect "+row[1]+" = <b>"+total.toFixed(2)+"</b> tCO₂e "+(lang==="zh"?"(示意值)":"(illustrative)");cbCalc();}
+$("cb_loadBtn").addEventListener("click",()=>cbLoad(true));
+document.querySelectorAll(".chip[data-price]").forEach(b=>b.addEventListener("click",()=>{$("cb_eua").value=b.dataset.price;cbCalc();}));
+let cbPrecs=[{name:"",qty:0,int:0}];
+$("cb_complexTog").addEventListener("change",e=>{const on=e.target.checked;$("cb_precwrap").classList.toggle("show",on);$("cb_simpleIntField").style.display=on?"none":"block";cbRenderPrec();cbCalc();});
+$("cb_addPrec").addEventListener("click",()=>{cbPrecs.push({name:"",qty:0,int:0});cbRenderPrec();cbCalc();});
+function cbRenderPrec(){const b=$("cb_precBody");b.innerHTML="";cbPrecs.forEach((p,i)=>{const tr=document.createElement("tr");tr.innerHTML='<td><input data-k="name" data-i="'+i+'" value="'+(p.name||"")+'" placeholder="'+(lang==="zh"?"如 鋼胚":"e.g. slab")+'"></td><td><input type="number" data-k="qty" data-i="'+i+'" step="any" value="'+(p.qty||0)+'"></td><td><input type="number" data-k="int" data-i="'+i+'" step="any" value="'+(p.int||0)+'"></td><td><button class="del" data-del="'+i+'">×</button></td>';b.appendChild(tr);});b.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",()=>{const i=+inp.dataset.i,k=inp.dataset.k;cbPrecs[i][k]=k==="name"?inp.value:(parseFloat(inp.value)||0);cbCalc();}));b.querySelectorAll("[data-del]").forEach(btn=>btn.addEventListener("click",()=>{cbPrecs.splice(+btn.dataset.del,1);if(!cbPrecs.length)cbPrecs.push({name:"",qty:0,int:0});cbRenderPrec();cbCalc();}));}
+function cbCompute(){const p=PRODUCTS[cbProd.value];const qty=+$("cb_qty").value||0;const year=+cbYear.value;const eua=+$("cb_eua").value||0;const mkMul=cbSource==="default"?(1+cbMarkup(p.mk,year)):1;const complex=$("cb_complexTog").checked;let emissions,ownE=0,precE=0;if(complex){const own=(+$("cb_ownInt").value||0)*mkMul;ownE=qty*own;precE=cbPrecs.reduce((s,pr)=>s+(pr.qty||0)*(pr.int||0)*mkMul,0);emissions=ownE+precE;}else{emissions=qty*((+$("cb_intensity").value||0)*mkMul);}
+ const factor=CBAM_FACTORS[year];const liable=emissions*factor;
+ const linkOn=$("linkTog").checked;const abroadEur=linkOn?(TW.effEur||0):(+$("cb_abroad").value||0);
+ const credit=eua>0?(abroadEur*emissions)/eua:0;const net=Math.max(0,liable-credit);const costEur=net*eua;const grossEur=liable*eua;
+ return{p,qty,year,factor,eua,emissions,ownE,precE,complex,liable,credit,net,costEur,grossEur,dedEur:grossEur-costEur,costTwd:costEur*fxRate(),perTon:qty>0?costEur/qty:0,abroadEur,linkOn,ctry:cbCtry.value};}
+function cbCalc(){const r=cbCompute();CB=r;
+ $("cb_costEur").textContent=eur(r.costEur,0);$("cb_costTwd").textContent="≈ "+twd(r.costTwd);
+ $("cb_emis").textContent=nf(r.emissions,1)+" tCO₂e";$("cb_rFactorLab").textContent="× "+(r.factor*100)+"%";
+ $("cb_liable").textContent=nf(r.liable,1)+" tCO₂e";$("cb_credit").textContent="− "+nf(r.credit,1);
+ $("cb_rcS").textContent=r.linkOn?(lang==="zh"?"連動:台灣 €"+nf(r.abroadEur,2)+"/t":"linked: TW €"+nf(r.abroadEur,2)+"/t"):(lang==="zh"?"手動":"manual");
+ $("cb_net").textContent=nf(r.net,1)+(lang==="zh"?" 張":"");
+ $("cb_perTon").textContent=eur(r.perTon,2)+" / "+(r.p.unit==="MWh"?"MWh":(lang==="zh"?"公噸":"t"));
+ const sub=$("cb_rAsub");sub.textContent=r.complex?((lang==="zh"?"自身 ":"own ")+nf(r.ownE,1)+(lang==="zh"?" + 前驅物 ":" + prec ")+nf(r.precE,1)):(lang==="zh"?"數量 × 強度":"qty × intensity");
+ $("cb_precSub").textContent=nf(r.precE,1);
+ cbRenderProjection();
+ updateLinkBand();
+ if($("panel-cmb").classList.contains("on"))renderCombined();
+}
+["cb_qty","cb_intensity","cb_ownInt","cb_eua","cb_abroad"].forEach(id=>$(id).addEventListener("input",cbCalc));
+cbYear.addEventListener("change",()=>{cbSyncSrcNote();cbCalc();});
+function cbProject(){const base=CB;return Object.keys(CBAM_FACTORS).map(Number).map(y=>{const factor=CBAM_FACTORS[y];const liable=base.emissions*factor;const net=Math.max(0,liable-base.credit);return{y,factor,costEur:net*base.eua};});}
+function cbRenderProjection(){const data=cbProject();const svg=$("cb_projChart");const W=760,H=300,padL=58,padR=14,padT=16,padB=44;const maxV=Math.max(1,...data.map(d=>d.costEur));const plotW=W-padL-padR,plotH=H-padT-padB;const n=data.length,gap=10,bw=(plotW-gap*(n-1))/n;const cur=+cbYear.value,yT=4;let s="";for(let i=0;i<=yT;i++){const val=maxV*i/yT,yy=padT+plotH-(plotH*i/yT);s+='<line class="axis" x1="'+padL+'" y1="'+yy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+yy.toFixed(1)+'"/><text class="glab" x="'+(padL-8)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end">€'+nf(val,0)+'</text>';}data.forEach((d,i)=>{const x=padL+i*(bw+gap),h=plotH*(d.costEur/maxV),y=padT+plotH-h;s+='<rect class="bar'+(d.y===cur?" hl":"")+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+'" rx="3"/>';if(d.costEur>0)s+='<text class="vlab" x="'+(x+bw/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle">€'+nf(d.costEur,0)+'</text>';s+='<text class="glab" x="'+(x+bw/2).toFixed(1)+'" y="'+(padT+plotH+16).toFixed(1)+'" text-anchor="middle">'+d.y+'</text><text class="flab" x="'+(x+bw/2).toFixed(1)+'" y="'+(padT+plotH+30).toFixed(1)+'" text-anchor="middle">'+(d.factor*100)+'%</text>';});svg.innerHTML=s;$("cb_projTotal").textContent=T.cb_projtot[lang]+"€"+nf(data.reduce((a,d)=>a+d.costEur,0),0);}
+
+/* ===== CBAM: official CSV import ===== */
+$("cb_importBtn").addEventListener("click",()=>$("cb_csvFile").click());
+$("cb_csvFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{const lines=ev.target.result.split(/\r?\n/).filter(x=>x.trim());let n=0;lines.forEach((ln,i)=>{const c=ln.split(",").map(s=>s.trim());if(i===0&&/product/i.test(c[0]))return;const prod=c[0],ctry=c[1],dir=c[2],ind=c[3];if(!PRODUCTS[prod])return;if(!DEFAULTS[prod])DEFAULTS[prod]={};DEFAULTS[prod][ctry.toUpperCase()]=[parseFloat(dir)||0,parseFloat(ind)||0];n++;});cbFillCountries();alert((lang==="zh"?"已匯入 ":"Imported ")+n+T.cb_imported[lang]);}catch(err){alert(T.cb_csvFail[lang]+err.message);}};rd.readAsText(f,"UTF-8");e.target.value="";});
+
+/* ===== CBAM: portfolio ===== */
+let cbRows=[];
+$("cb_addBtn").addEventListener("click",()=>{const r=CB;const cname=COUNTRIES[r.ctry]?COUNTRIES[r.ctry][lang]:r.ctry;cbRows.push({prod:r.p,ctry:r.ctry,cname,unit:r.p.unit,qty:r.qty,year:r.year,emissions:r.emissions,net:r.net,costEur:r.costEur,costTwd:r.costTwd});renderTable();});
+function renderTable(){const host=$("cb_tableHost");if(!host)return;if(!cbRows.length){host.innerHTML='<div class="empty">'+T.cb_pfEmpty[lang]+'</div>';return;}const tE=cbRows.reduce((s,r)=>s+r.emissions,0),tN=cbRows.reduce((s,r)=>s+r.net,0),tEur=cbRows.reduce((s,r)=>s+r.costEur,0),tTwd=cbRows.reduce((s,r)=>s+r.costTwd,0);const u=r=>r.unit==="MWh"?"MWh":(lang==="zh"?"公噸":"t");let h='<table class="pf"><thead><tr><th>'+T.th_prod[lang]+'</th><th>'+T.th_ctry[lang]+'</th><th>'+T.th_year[lang]+'</th><th>'+T.th_qty[lang]+'</th><th>'+T.th_emis[lang]+'</th><th>'+T.th_net[lang]+'</th><th>'+T.th_eur[lang]+'</th><th>'+T.th_twd[lang]+'</th><th class="no-print"></th></tr></thead><tbody>';cbRows.forEach((r,i)=>{const pn=lang==="zh"?r.prod.zh:r.prod.en;h+='<tr><td>'+pn+'</td><td>'+r.cname+'</td><td>'+r.year+'</td><td>'+nf(r.qty,0)+' '+u(r)+'</td><td>'+nf(r.emissions,1)+'</td><td>'+nf(r.net,1)+'</td><td>'+nf(r.costEur,0)+'</td><td>'+nf(r.costTwd,0)+'</td><td class="no-print"><button class="del" data-i="'+i+'">×</button></td></tr>';});h+='</tbody><tfoot><tr><td>'+T.th_total[lang]+'</td><td></td><td></td><td></td><td>'+nf(tE,1)+'</td><td>'+nf(tN,1)+'</td><td>€'+nf(tEur,0)+'</td><td>NT$'+nf(tTwd,0)+'</td><td class="no-print"></td></tr></tfoot></table>';host.innerHTML=h;host.querySelectorAll(".del").forEach(b=>b.addEventListener("click",()=>{cbRows.splice(+b.dataset.i,1);renderTable();}));}
+$("cb_clearBtn").addEventListener("click",()=>{if(cbRows.length&&confirm(T.cb_confirmClear[lang])){cbRows=[];renderTable();}});
+$("cb_csvBtn").addEventListener("click",()=>{if(!cbRows.length){alert(T.cb_noExport[lang]);return;}const head=["product","country","year","quantity","unit","embedded_tCO2e","certificates","net_cost_EUR","net_cost_TWD"];const lines=[head.join(",")];cbRows.forEach(r=>lines.push([r.prod.en,r.ctry,r.year,r.qty,r.unit,r.emissions.toFixed(2),r.net.toFixed(2),r.costEur.toFixed(2),r.costTwd.toFixed(2)].join(",")));const tEur=cbRows.reduce((s,r)=>s+r.costEur,0),tTwd=cbRows.reduce((s,r)=>s+r.costTwd,0);lines.push(["TOTAL","","","","","","",tEur.toFixed(2),tTwd.toFixed(2)].join(","));const blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="CBAM_portfolio_"+new Date().toISOString().slice(0,10)+".csv";a.click();});
+$("cb_printBtn").addEventListener("click",()=>window.print());
+
+/* ===== integration ===== */
+$("linkTog").addEventListener("change",()=>{const on=$("linkTog").checked;$("cb_abroad").disabled=on;$("cb_abroadNote").innerHTML=on?(lang==="zh"?"由台灣碳費分頁連動帶入(關閉可手動)。":"Driven by the Taiwan tab (turn off to edit)."):"";cbCalc();});
+$("cmnFx").addEventListener("input",twCalc);
+$("cmnEntity").addEventListener("input",()=>{if($("panel-cmb").classList.contains("on"))renderCombined();});
+function syncLinkAndCbam(){const on=$("linkTog").checked;if(on){$("cb_abroad").value=(TW.effEur||0).toFixed(2);$("cb_abroad").disabled=true;}cbCalc();}
+function updateLinkBand(){const on=$("linkTog").checked;const band=$("linkband");band.classList.toggle("off",!on);$("lk_state").textContent=on?T.lk_on[lang]:T.lk_off[lang];
+ if(on){$("lk_row").innerHTML='<div class="lstep"><span class="k">'+T.lk_tw[lang]+'</span><span class="v">€'+nf(TW.effEur||0,2)+'/t</span></div><span class="arrow">→</span><div class="lstep"><span class="k">'+T.lk_ded[lang]+'</span><span class="v">'+eur(CB.dedEur||0,0)+'</span></div><span class="arrow">→</span><div class="lstep"><span class="k">'+T.lk_net[lang]+'</span><span class="v">'+eur(CB.costEur||0,0)+' <span style="font-size:12px;opacity:.8">≈ '+twd(CB.costTwd||0)+'</span></span></div>';}
+ else{$("lk_row").innerHTML='<div class="lstep"><span class="k">'+T.lk_net[lang]+'</span><span class="v">'+eur(CB.costEur||0,0)+' ≈ '+twd(CB.costTwd||0)+'</span></div>';}}
+
+/* ===== combined tab ===== */
+function renderCombined(){
+ const L=lang;
+ $("cmb_twBody").innerHTML=
+  line(T.cmb_lfee[L],twd(TW.fee||0))+
+  line(L==="zh"?"年排放量":"Emissions",nf(TW.E||0,0)+" tCO₂e")+
+  line(T.cmb_leff[L],twd(TW.effTWD||0)+"/t")+
+  lineBig(L==="zh"?"等效碳價(€)":"Effective (€)","€"+nf(TW.effEur||0,2)+"/t");
+ $("cmb_cbBody").innerHTML=
+  line(T.cmb_lgross[L],eur(CB.grossEur||0,0))+
+  line(T.cmb_lded[L],"− "+eur(CB.dedEur||0,0))+
+  line(L==="zh"?"內含排放":"Embedded",nf(CB.emissions||0,1)+" tCO₂e")+
+  lineBig(T.cmb_lnet[L],eur(CB.costEur||0,0)+" ≈ "+twd(CB.costTwd||0));
+ const on=$("linkTog").checked;
+ $("cmb_flow").innerHTML='<div class="fbox"><div class="fk">'+T.fb_tw[L]+'</div><div class="fv">€'+nf(TW.effEur||0,2)+'/t</div></div>'+
+  '<div class="farrow">→</div><div class="fbox g"><div class="fk">'+T.fb_ded[L]+(on?'':' ('+T.lk_off[L]+')')+'</div><div class="fv">'+eur(on?(CB.dedEur||0):0,0)+'</div></div>'+
+  '<div class="farrow">→</div><div class="fbox r"><div class="fk">'+T.fb_net[L]+'</div><div class="fv">'+eur(CB.costEur||0,0)+'</div></div>';
+}
+function line(k,v){return '<div class="cmb-line"><span>'+k+'</span><b>'+v+'</b></div>';}
+function lineBig(k,v){return '<div class="cmb-line big"><span>'+k+'</span><b>'+v+'</b></div>';}
+
+/* ===== init ===== */
+cbSyncProduct();
+applyLang();
+$("cb_abroad").disabled=$("linkTog").checked;
+$("cb_abroadNote").innerHTML=$("linkTog").checked?(lang==="zh"?"由台灣碳費分頁連動帶入(關閉可手動)。":"Driven by the Taiwan tab (turn off to edit)."):"";
+</script>
+</body>
+</html>
