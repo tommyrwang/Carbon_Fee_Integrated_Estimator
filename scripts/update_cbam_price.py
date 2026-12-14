@@ -8,11 +8,12 @@ run fails visibly instead of silently keeping stale data.
 import datetime
 import html.parser
 import json
+import os
 import re
 import sys
 import urllib.request
 
-URL = "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/price-cbam-certificates_en"
+URL = os.environ.get("CBAM_PRICE_URL") or "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/price-cbam-certificates_en"
 START, END = "/*CBAM_PRICES_START*/", "/*CBAM_PRICES_END*/"
 
 
