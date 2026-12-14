@@ -1,0 +1,32 @@
+name: Update CBAM certificate price
+
+on:
+  schedule:
+    - cron: "17 2 * * *"   # daily, 10:17 Taipei
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/update_cbam_price.py
+      - .github/workflows/update-cbam-price.yml
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch latest price
+        run: python scripts/update_cbam_price.py index.html
+      - name: Commit if changed
+        if: github.event_name != 'pull_request'
+        run: |
+          if git diff --quiet; then echo "Price unchanged"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update CBAM certificate price"
+          git push
