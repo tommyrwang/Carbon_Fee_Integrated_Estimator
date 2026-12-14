@@ -21,8 +21,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch latest price
-        env:
-          CBAM_PRICE_URL: https://taxation-customs.ec.europa.eu/this-page-does-not-exist-failure-test
         run: python scripts/update_cbam_price.py index.html
       - name: Commit if changed
         if: github.event_name != 'pull_request'
