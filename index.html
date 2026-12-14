@@ -295,8 +295,8 @@
           <div class="seg" id="cb_modeSeg"><button type="button" data-m="simple" class="on" data-i18n="cb_mode_s"></button><button type="button" data-m="faa" data-i18n="cb_mode_f"></button></div>
           <div class="note-inline" data-i18n="cb_mode_note"></div></div>
         <div class="field" id="cb_benchField" style="display:none"><label><span data-i18n="cb_bench"></span> <span class="hint" data-i18n="cb_benchh"></span></label><input type="number" id="cb_benchmark" min="0" step="any" value="1.370"><div class="note-inline" id="cb_benchHint" style="color:var(--gold-brown)"></div></div>
-        <div class="field"><label><span data-i18n="cb_eua"></span> <span class="hint" data-i18n="cb_euah"></span></label><input type="number" id="cb_eua" min="0" step="any" value="75.28">
-          <div class="pricequick no-print"><button class="chip" data-price="75.36" data-i18n="cb_q1"></button><button class="chip" data-price="75.28" data-i18n="cb_q2"></button></div></div>
+        <div class="field"><label><span data-i18n="cb_eua"></span> <span class="hint" data-i18n="cb_euah"></span></label><input type="number" id="cb_eua" min="0" step="any" value="82.32">
+          <div class="pricequick no-print" id="cb_priceChips"></div><div class="note-inline" id="cb_priceNote"></div></div>
         <div class="field" id="cb_abroadField"><label><span data-i18n="cb_abroad"></span> <span class="hint" data-i18n="cb_abroadh"></span></label><input type="number" id="cb_abroad" min="0" step="any" value="0"><div class="note-inline" id="cb_abroadNote"></div><div class="note-inline" data-i18n="cb_abroadreq"></div></div>
         <div class="field" id="cb_defCpField" style="display:none"><label><span data-i18n="cb_defcp"></span> <span class="hint" data-i18n="cb_defcph"></span></label><input type="number" id="cb_defCp" min="0" step="any" value="0"><div class="note-inline" style="color:var(--gold-brown)" data-i18n="cb_defcpnote"></div></div>
       </section>
@@ -367,6 +367,9 @@
 </div>
 
 <script>
+/* CBAM certificate prices: kept current by .github/workflows/update-cbam-price.yml. Do not edit between the markers by hand. */
+/*CBAM_PRICES_START*/const CBAM_PRICES={"updated":"2026-12-14","list":[{"period":"Q1 2026","published":"7 April 2026","price":75.36},{"period":"Q2 2026","published":"6 July 2026","price":75.28},{"period":"Q3 2026","published":"5 October 2026","price":82.32}]};/*CBAM_PRICES_END*/
+(function(){const l=CBAM_PRICES.list,e=document.getElementById("cb_eua");if(l.length&&e)e.value=l[l.length-1].price;})();
 "use strict";
 const $=id=>document.getElementById(id);
 let lang="zh";
@@ -416,7 +419,7 @@ const T={
  cb_prec:{zh:"上游前驅物",en:"Precursors"}, cb_pname:{zh:"前驅物",en:"Precursor"}, cb_pqty:{zh:"投入量(t)",en:"Qty (t)"}, cb_pint:{zh:"排放強度",en:"Intensity"}, cb_addprec:{zh:"＋ 新增前驅物",en:"+ Add"}, cb_psub:{zh:"前驅物小計",en:"Subtotal"},
  cb_int:{zh:"內含排放強度",en:"Embedded intensity"}, cb_inth:{zh:"· 直接+間接，tCO₂e/",en:"· direct+indirect, tCO₂e/"}, cb_intnote:{zh:"請以官方預設值或查證值覆寫。",en:"Overwrite with official/verified data."},
  cb_year:{zh:"CBAM 合規年度",en:"CBAM compliance year"}, cb_yearh:{zh:"· 對應係數",en:"· sets factor"},
- cb_eua:{zh:"CBAM 憑證價格",en:"Certificate price"}, cb_euah:{zh:"· €/tCO₂",en:"· €/tCO₂"}, cb_q1:{zh:"官方 Q1 2026 €75.36",en:"Q1 2026 €75.36"}, cb_q2:{zh:"官方 Q2 2026 €75.28",en:"Q2 2026 €75.28"},
+ cb_eua:{zh:"CBAM 憑證價格",en:"Certificate price"}, cb_euah:{zh:"· €/tCO₂",en:"· €/tCO₂"},
  cb_abroad:{zh:"原產國已付碳價",en:"Carbon price paid abroad"}, cb_abroadh:{zh:"· €/tCO₂，實付且經認證者可折抵",en:"· €/tCO₂, deductible if effectively paid and certified"},
  cb_abroadreq:{zh:"依 IR (EU) 2026/2498:須以安裝廠為單位，提出經認證的實付碳價證明，並扣除免費額度、排放門檻、優惠費率與退費等減免。",en:"Per IR (EU) 2026/2498: installation-level evidence of the price effectively paid, certified, net of free allowances, thresholds, reduced rates and refunds."},
  cb_defcp:{zh:"歐盟預設碳價",en:"EU default carbon price"}, cb_defcph:{zh:"· €/tCO₂，執委會公布",en:"· €/tCO₂, published by the Commission"},
@@ -500,7 +503,7 @@ function applyLang(){
  document.querySelectorAll("[data-i18n-opt]").forEach(el=>{const k=el.getAttribute("data-i18n-opt");if(T[k])el.textContent=T[k][lang];});
  document.querySelectorAll("[data-lang-btn]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-lang-btn")===lang));
  $("tw_refBody").innerHTML=REF_TW[lang]; $("cb_refBody").innerHTML=REF_CB[lang];
- cbFillCountries(); cbSyncProduct(); cbSyncSrcNote(); cbRenderPrec();
+ cbFillCountries(); cbSyncProduct(); cbSyncSrcNote(); cbRenderPrec(); cbRenderPriceChips();
  twCalc();
  if(typeof renderTable==="function")renderTable();
 }
@@ -555,7 +558,10 @@ cbProd.addEventListener("change",()=>{cbFillCountries();cbSyncProduct();cbSyncSr
 cbCtry.addEventListener("change",()=>{if(cbSource==="default")cbLoad(false);else cbCalc();});
 function cbLoad(alertIf){const prod=cbProd.value,ctry=cbCtry.value;const row=(DEFAULTS[prod]&&DEFAULTS[prod][ctry])||(DEFAULTS[prod]&&DEFAULTS[prod].OTHER);if(!row){if(alertIf)alert(lang==="zh"?"此產品尚無內建預設值。":"No built-in default.");$("cb_defHint").textContent="";return;}const total=row[0]+row[1];if($("cb_complexTog").checked)$("cb_ownInt").value=total.toFixed(3);else $("cb_intensity").value=total.toFixed(3);$("cb_defHint").innerHTML=(lang==="zh"?"已帶入 ":"Loaded ")+ctry+" — direct "+row[0]+" + indirect "+row[1]+" = <b>"+total.toFixed(2)+"</b> tCO₂e "+(lang==="zh"?"(示意值)":"(illustrative)");cbCalc();}
 $("cb_loadBtn").addEventListener("click",()=>cbLoad(true));
-document.querySelectorAll(".chip[data-price]").forEach(b=>b.addEventListener("click",()=>{$("cb_eua").value=b.dataset.price;cbCalc();}));
+function cbLatestPrice(){const l=CBAM_PRICES.list;return l.length?l[l.length-1]:null;}
+function cbRenderPriceChips(){const l=CBAM_PRICES.list.slice(-4);$("cb_priceChips").innerHTML=l.map(x=>'<button type="button" class="chip" data-price="'+x.price+'">'+(lang==="zh"?"官方 ":"")+x.period+" €"+x.price.toFixed(2)+'</button>').join("");
+ $("cb_priceChips").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{$("cb_eua").value=b.dataset.price;cbCalc();}));
+ const last=cbLatestPrice();$("cb_priceNote").textContent=last?(lang==="zh"?("預設帶入最新公布價格 "+last.period+"（"+last.published+" 公布）。系統每日自動比對歐盟執委會公告，有新價格就自動更新（最近更新 "+CBAM_PRICES.updated+"）。"):("Defaults to the latest published price, "+last.period+" (published "+last.published+"). Checked daily against the Commission's notice and updated automatically when a new price appears (last updated "+CBAM_PRICES.updated+").")):"";}
 let cbPrecs=[{name:"",qty:0,int:0}];
 $("cb_complexTog").addEventListener("change",e=>{const on=e.target.checked;$("cb_precwrap").classList.toggle("show",on);$("cb_simpleIntField").style.display=on?"none":"block";cbRenderPrec();cbCalc();});
 $("cb_addPrec").addEventListener("click",()=>{cbPrecs.push({name:"",qty:0,int:0});cbRenderPrec();cbCalc();});

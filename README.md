@@ -19,7 +19,7 @@ An offline, single-file estimator that integrates the EU CBAM and Taiwan's carbo
 
 **CBAM**
 - 產品／國別預設值、內含排放、複雜商品前驅物累加
-- CBAM 係數（2026–2034）、官方季度憑證價、九年成本展望
+- CBAM 係數（2026–2034）、官方憑證價（GitHub Actions 每日比對歐盟執委會公告，有新價格自動寫入 `index.html`）、九年成本展望
 - 曝險彙總表、官方預設值 CSV 匯入
 
 **整合 Integration**
