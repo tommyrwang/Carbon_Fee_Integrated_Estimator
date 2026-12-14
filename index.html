@@ -241,7 +241,8 @@
           <div class="seg" id="tw_rateSeg"><button type="button" data-r="300" class="on" data-i18n="tw_rgen"></button><button type="button" data-r="100" data-i18n="tw_rb"></button><button type="button" data-r="50" data-i18n="tw_ra"></button></div>
           <div class="note-inline" data-i18n="tw_ratenote"></div></div>
         <div class="field"><label><span data-i18n="tw_dom"></span> <span class="hint" data-i18n="tw_domh"></span></label>
-          <div class="row2"><input type="number" id="tw_domCredit" min="0" step="any" value="0"><select id="tw_domRatio"><option value="1.2" data-i18n-opt="tw_rvol"></option><option value="0.3" data-i18n-opt="tw_rearly"></option></select></div></div>
+          <div class="row2"><div><label class="hint" data-i18n="tw_rvol"></label><input type="number" id="tw_domCredit" min="0" step="any" value="0"></div><div><label class="hint" id="tw_earlyLab"></label><input type="number" id="tw_earlyCredit" min="0" step="any" value="0"></div></div>
+          <div class="note-inline" data-i18n="tw_earlynote"></div></div>
         <div class="field"><label><span data-i18n="tw_ovs"></span> <span class="hint" data-i18n="tw_ovsh"></span></label><input type="number" id="tw_ovsCredit" min="0" step="any" value="0"><div class="note-inline" id="tw_ovsNote"></div></div>
       </section>
 
@@ -393,15 +394,16 @@ const T={
  /* TW */
  tw_in:{zh:"台灣碳費 · 輸入",en:"Taiwan Fee · Inputs"}, tw_out:{zh:"台灣碳費 · 結果",en:"Taiwan Fee · Results"},
  tw_s1:{zh:"範疇一 直接排放",en:"Scope 1 direct"}, tw_s1h:{zh:"· tCO₂e/年",en:"· tCO₂e/yr"},
- tw_s2:{zh:"範疇二 外購電力",en:"Scope 2 electricity"}, tw_s2h:{zh:"· tCO₂e/年",en:"· tCO₂e/yr"},
+ tw_s2:{zh:"範疇二 用電間接排放",en:"Scope 2 electricity use"}, tw_s2h:{zh:"· tCO₂e/年",en:"· tCO₂e/yr"},
  tw_leak:{zh:"高碳洩漏風險行業",en:"High carbon-leakage sector"}, tw_leakh:{zh:"須核定自主減量計畫;不扣門檻、乘風險係數",en:"Approved plan; no threshold, apply coefficient"},
  tw_leakdef:{zh:'兩類:<b>類別一</b>正面表列 17 行業(鋼鐵、水泥、煉油、化學材料、動植物油脂、銅、紙漿、人纖、塑膠、玻璃、紡紗、織布、肥料、印刷電路板、光電材料、電腦週邊、資料儲存媒體);<b>類別二</b>個案:碳費占毛利 ≥30% 或毛利負值、產品遭反傾銷稅、114–115 受美國對等關稅顯著影響。',en:'Two categories: <b>Cat.1</b> positive list of 17 sectors; <b>Cat.2</b> case-by-case (fee ≥30% of gross profit or negative, anti-dumping duty, or materially hit by US 2025–26 tariffs).'},
  tw_phase:{zh:"碳洩漏係數(期別)",en:"Leakage coefficient (phase)"}, tw_ph1:{zh:'第一期<small>×0.2</small>',en:'Phase 1<small>×0.2</small>'}, tw_ph2:{zh:'第二期<small>×0.4</small>',en:'Phase 2<small>×0.4</small>'}, tw_ph3:{zh:'第三期<small>×0.6</small>',en:'Phase 3<small>×0.6</small>'},
  tw_k:{zh:"起徵門檻 K 值",en:"Levy threshold K"}, tw_kh:{zh:"· 現行 25,000",en:"· currently 25,000"},
  tw_rate:{zh:"適用費率",en:"Rate"}, tw_rgen:{zh:'一般<small>NT$300</small>',en:'General<small>NT$300</small>'}, tw_rb:{zh:'優惠 B<small>NT$100</small>',en:'Pref. B<small>NT$100</small>'}, tw_ra:{zh:'優惠 A<small>NT$50</small>',en:'Pref. A<small>NT$50</small>'},
  tw_ratenote:{zh:"優惠費率須提自主減量計畫達 2030 目標;未達改按一般費率追繳。",en:"Preferential rates need an approved 2030 plan; missing reverts to general rate."},
- tw_dom:{zh:"國內減量額度",en:"Domestic credits"}, tw_domh:{zh:"· 噸，上限 10%",en:"· t, cap 10%"}, tw_rvol:{zh:"自願/抵換 ×1.2",en:"Voluntary ×1.2"}, tw_rearly:{zh:"先期專案 ×0.3",en:"Early ×0.3"},
- tw_ovs:{zh:"國外減量額度",en:"Foreign credits"}, tw_ovsh:{zh:"· 噸，×1.2，上限 5%",en:"· t, ×1.2, cap 5%"},
+ tw_dom:{zh:"國內減量額度",en:"Domestic credits"}, tw_domh:{zh:"· 噸，合計上限 10%",en:"· t, combined cap 10%"}, tw_rvol:{zh:"自願減量／抵換專案 ×1.2",en:"Voluntary / offset projects ×1.2"},
+ tw_earlynote:{zh:"先期專案額度：非高碳洩漏 ×0.3、高碳洩漏 ×0.1，僅限碳費開徵後前三年使用。兩類國內額度合計扣除上限為收費排放量的 10%(收費辦法第 9 條)。",en:"Early-action credits: ×0.3, or ×0.1 for high-leakage entities, usable only in the first three years of the fee. Both domestic types share a 10% cap of chargeable emissions (Art. 9)."},
+ tw_ovs:{zh:"國外減量額度",en:"Foreign credits"}, tw_ovsh:{zh:"· 噸，經主管機關認可，上限 5%",en:"· t, MOENV-approved, cap 5%"},
  tw_ovsdis:{zh:"高碳洩漏行業不得使用國外額度。",en:"Not allowed for leakage sectors."},
  tw_fee:{zh:"應繳碳費",en:"Carbon fee due"}, tw_ra_:{zh:"年排放量",en:"Annual emissions"}, tw_ras:{zh:"範疇一+二",en:"scope 1+2"},
  tw_rb_:{zh:"收費排放量(未扣抵)",en:"Chargeable (pre-offset)"}, tw_rc:{zh:"減量額度扣抵",en:"Offset deduction"}, tw_rcs:{zh:"國內+國外，受上限",en:"capped"},
@@ -458,21 +460,21 @@ const T={
  foot_l:{zh:"CBAM × 台灣碳費 整合試算平台",en:"CBAM × Taiwan Carbon Fee · Integrated Estimator"}, foot_r:{zh:"個人專案 · 2026",en:"Personal project · 2026"},
 };
 const REF_TW={zh:`<h4>核心公式</h4><code>碳費 = 收費排放量 × 費率</code><br><code>收費排放量 =（年排放量 − K)× 調整係數 − 額度扣抵</code>
- <p style="margin-top:8px">非高碳洩漏:K=25,000、係數=1;高碳洩漏:K=0、係數=0.2/0.4/0.6，不扣門檻。</p>
+ <p style="margin-top:8px">納管對象:全廠直接排放加用電間接排放達 25,000 tCO₂e(第 3 條)。非高碳洩漏:K=25,000、係數=1;經核定自主減量計畫且認定為高碳洩漏風險:K=0、係數依期別 0.2/0.4/0.6(第 6 條)。收費排放量計至小數點後第三位(四捨五入)，碳費計至元(以下捨去)。首次納管者自完成首次盤查年度的次一年起繳費(第 3-1 條)。</p>
  <h4>費率</h4><table><tr><th>費率</th><th>NT$/t</th><th>條件</th></tr><tr><td>一般</td><td>300</td><td>未提/未過自主減量</td></tr><tr><td>優惠 B</td><td>100</td><td>技術標竿</td></tr><tr><td>優惠 A</td><td>50</td><td>SBTi 行業別</td></tr></table>
- <h4>減量額度(兩層限制)</h4><p>國內 ×1.2(先期 0.3)，上限 10%;國外 ×1.2，上限 5%，非高碳洩漏才可用。</p>
+ <h4>減量額度(第 9、10 條)</h4><p>國內:自願減量／抵換專案 ×1.2;先期專案非高碳洩漏 ×0.3、高碳洩漏 ×0.1，僅限開徵後前三年;國內合計上限為收費排放量 10%。國外:經主管機關認可，以噸計，上限 5%，僅非高碳洩漏事業可用。比例與上限由主管機關定期檢討(115 年 9 月 1 日修正版)。</p>
  <h4>官方來源</h4><ul>
  <li><a href="https://www.cca.gov.tw/affairs/carbon-fee-fund/2301.html" target="_blank" rel="noopener">環境部氣候變遷署 · 碳費專區</a></li>
- <li><a href="https://oaout.moenv.gov.tw/law/LawContent.aspx?id=GL007914" target="_blank" rel="noopener">碳費收費辦法</a><span class="src">§5 公式、§6 高碳洩漏係數</span></li>
+ <li><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0020139" target="_blank" rel="noopener">碳費收費辦法</a><span class="src">§3 納管、§5 公式、§6 係數、§9–10 額度</span></li>
  <li><a href="https://oaout.moenv.gov.tw/law/LawContent.aspx?id=GL007955" target="_blank" rel="noopener">高碳洩漏風險者審核原則</a></li>
  <li><a href="https://enews.moenv.gov.tw/Page/3B3C62C78849F32F/3a0a408a-33e5-4a0d-9939-23e8222c5284" target="_blank" rel="noopener">環境部公告「碳費徵收費率」</a></li></ul>`,
  en:`<h4>Core formula</h4><code>Fee = chargeable × rate</code><br><code>Chargeable =（emissions − K)× coefficient − offsets</code>
- <p style="margin-top:8px">Non-leakage: K=25,000, coef=1; leakage: K=0, coef=0.2/0.4/0.6, no threshold.</p>
+ <p style="margin-top:8px">Covered: whole-site direct plus electricity-use emissions of at least 25,000 tCO₂e (Art. 3). Non-leakage: K=25,000, coef=1; approved self-reduction plan and rated high-leakage: K=0, coef 0.2/0.4/0.6 by phase (Art. 6). Chargeable emissions rounded to 3 decimals, fee truncated to whole NT$. First-time entities pay from the year after their first inventory year (Art. 3-1).</p>
  <h4>Rates</h4><table><tr><th>Rate</th><th>NT$/t</th><th>Condition</th></tr><tr><td>General</td><td>300</td><td>no approved plan</td></tr><tr><td>Pref. B</td><td>100</td><td>tech benchmark</td></tr><tr><td>Pref. A</td><td>50</td><td>SBTi sector</td></tr></table>
- <h4>Offset credits (two caps)</h4><p>Domestic ×1.2 (early 0.3), cap 10%; foreign ×1.2, cap 5%, non-leakage only.</p>
+ <h4>Offset credits (Arts. 9 and 10)</h4><p>Domestic: voluntary / offset projects ×1.2; early-action credits ×0.3, or ×0.1 for high-leakage entities, first three years only; combined domestic cap 10% of chargeable emissions. Foreign: MOENV-approved, counted per tonne, cap 5%, non-leakage only. Ratios and caps are reviewed periodically (as amended 1 Sep 2026).</p>
  <h4>Official sources</h4><ul>
  <li><a href="https://www.cca.gov.tw/affairs/carbon-fee-fund/2301.html" target="_blank" rel="noopener">MOENV Climate Change Administration · Carbon Fee</a></li>
- <li><a href="https://oaout.moenv.gov.tw/law/LawContent.aspx?id=GL007914" target="_blank" rel="noopener">Carbon Fee Collection Regulations</a><span class="src">§5 formula, §6 coefficient</span></li>
+ <li><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0020139" target="_blank" rel="noopener">Carbon Fee Collection Regulations</a><span class="src">§3 coverage, §5 formula, §6 coefficient, §9–10 credits</span></li>
  <li><a href="https://oaout.moenv.gov.tw/law/LawContent.aspx?id=GL007955" target="_blank" rel="noopener">Review Principles · high carbon-leakage</a></li>
  <li><a href="https://enews.moenv.gov.tw/Page/3B3C62C78849F32F/3a0a408a-33e5-4a0d-9939-23e8222c5284" target="_blank" rel="noopener">MOENV notice · fee rates</a></li></ul>`};
 const REF_CB={zh:`<h4>四層公式</h4><code>碳成本 =〔(內含排放 × CBAM 係數) − 折抵〕× 憑證價格</code>
@@ -523,11 +525,13 @@ function twSeg(id,attr,cb){document.querySelectorAll("#"+id+" button").forEach(b
 twSeg("tw_phaseSeg","data-p",v=>twPhase=+v);
 twSeg("tw_rateSeg","data-r",v=>twRate=+v);
 $("tw_leakTog").addEventListener("change",e=>{const on=e.target.checked;$("tw_phaseField").style.display=on?"block":"none";$("tw_kField").style.display=on?"none":"block";$("tw_ovsCredit").disabled=on;$("tw_ovsNote").innerHTML=on?T.tw_ovsdis[lang]:"";twCalc();});
-function twFeeAt(E,leak,r,K,dom,domR,ovs){const Ke=leak?0:K;const coef=leak?COEF[twPhase]:1;const base=Math.max(0,(E-Ke))*coef;const dd=Math.min(dom*domR,base*0.10);const od=leak?0:Math.min(ovs*1.2,base*0.05);const ch=Math.max(0,base-dd-od);return{base,dd,od,ch,fee:ch*r};}
-function twCompute(){const s1=+$("tw_scope1").value||0,s2=+$("tw_scope2").value||0,E=s1+s2;const leak=$("tw_leakTog").checked;const K=+$("tw_kval").value||0;const dom=+$("tw_domCredit").value||0,domR=+$("tw_domRatio").value,ovs=+$("tw_ovsCredit").value||0;const r=twFeeAt(E,leak,twRate,K,dom,domR,ovs);const effTWD=E>0?r.fee/E:0;const effEur=effTWD/fxRate();return{E,leak,K:leak?0:K,coef:leak?COEF[twPhase]:1,...r,rate:twRate,effTWD,effEur,dom,domR,ovs};}
+const TW_COVER=25000; /* 收費辦法第 3 條：全廠直接+用電間接排放達 25,000 tCO2e 才納管 */
+function twFeeAt(E,leak,r,K,vol,early,ovs){const covered=E>=TW_COVER;const Ke=leak?0:K;const coef=leak?COEF[twPhase]:1;const base=covered?Math.max(0,(E-Ke))*coef:0;const earlyR=leak?0.1:0.3;const dd=Math.min(vol*1.2+early*earlyR,base*0.10);const od=leak?0:Math.min(ovs,base*0.05);const ch=Math.round(Math.max(0,base-dd-od)*1000)/1000;return{covered,base,dd,od,ch,earlyR,fee:Math.floor(ch*r)};}
+function twCompute(){const s1=+$("tw_scope1").value||0,s2=+$("tw_scope2").value||0,E=s1+s2;const leak=$("tw_leakTog").checked;const K=+$("tw_kval").value||0;const dom=+$("tw_domCredit").value||0,early=+$("tw_earlyCredit").value||0,ovs=+$("tw_ovsCredit").value||0;const r=twFeeAt(E,leak,twRate,K,dom,early,ovs);const effTWD=E>0?r.fee/E:0;const effEur=effTWD/fxRate();return{E,leak,K:leak?0:K,coef:leak?COEF[twPhase]:1,...r,rate:twRate,effTWD,effEur,dom,early,ovs};}
 function twCalc(){
  const r=twCompute(); TW=r;
- $("tw_eTotal").innerHTML=(lang==="zh"?"年排放合計 ":"Total ")+"<b>"+nf(r.E,0)+"</b> tCO₂e"+((r.E<25000&&!r.leak)?(lang==="zh"?"(未達門檻，免徵)":" (below threshold — exempt)"):"");
+ $("tw_eTotal").innerHTML=(lang==="zh"?"年排放合計 ":"Total ")+"<b>"+nf(r.E,0)+"</b> tCO₂e"+(!r.covered?(lang==="zh"?"(未達 25,000 納管門檻，免徵)":" (below the 25,000 coverage threshold, exempt)"):"");
+ $("tw_earlyLab").textContent=lang==="zh"?("先期專案 ×"+r.earlyR):("Early-action ×"+r.earlyR);
  $("tw_feeV").textContent=twd(r.fee);
  $("tw_rateV").textContent=(lang==="zh"?"費率 ":"Rate ")+"NT$"+r.rate+"/t"+(r.leak?(lang==="zh"?" · 係數 ×"+r.coef:" · ×"+r.coef):"");
  $("tw_E").textContent=nf(r.E,0)+" tCO₂e";
@@ -540,9 +544,8 @@ function twCalc(){
  twRenderCompare(r);
  syncLinkAndCbam();
 }
-["tw_scope1","tw_scope2","tw_kval","tw_domCredit","tw_ovsCredit"].forEach(id=>$(id).addEventListener("input",twCalc));
-$("tw_domRatio").addEventListener("change",twCalc);
-function twRenderCompare(r){const rates=[{r:300,l:T.tw_cgen[lang]},{r:100,l:T.tw_cb[lang]},{r:50,l:T.tw_ca[lang]}];const vals=rates.map(x=>twFeeAt(r.E,r.leak,x.r,r.K,r.dom,r.domR,r.ovs).fee);const maxV=Math.max(1,...vals),gen=vals[0];let h="";rates.forEach((x,i)=>{const hl=x.r===r.rate?" hl":"";const save=gen-vals[i];h+='<div class="cbar'+hl+'"><div class="rl">'+x.l+(x.r===r.rate?' · '+T.tw_ccur[lang]:'')+'</div><div class="rr">NT$'+x.r+'/t</div><div class="rv">'+twd(vals[i])+'</div>'+(save>0?'<div class="rsave">'+T.tw_csave[lang]+twd(save)+'</div>':'<div class="rsave">&nbsp;</div>')+'<div class="track"><div class="fill" style="width:'+(vals[i]/maxV*100).toFixed(0)+'%"></div></div></div>';});$("tw_cbars").innerHTML=h;}
+["tw_scope1","tw_scope2","tw_kval","tw_domCredit","tw_earlyCredit","tw_ovsCredit"].forEach(id=>$(id).addEventListener("input",twCalc));
+function twRenderCompare(r){const rates=[{r:300,l:T.tw_cgen[lang]},{r:100,l:T.tw_cb[lang]},{r:50,l:T.tw_ca[lang]}];const vals=rates.map(x=>twFeeAt(r.E,r.leak,x.r,r.K,r.dom,r.early,r.ovs).fee);const maxV=Math.max(1,...vals),gen=vals[0];let h="";rates.forEach((x,i)=>{const hl=x.r===r.rate?" hl":"";const save=gen-vals[i];h+='<div class="cbar'+hl+'"><div class="rl">'+x.l+(x.r===r.rate?' · '+T.tw_ccur[lang]:'')+'</div><div class="rr">NT$'+x.r+'/t</div><div class="rv">'+twd(vals[i])+'</div>'+(save>0?'<div class="rsave">'+T.tw_csave[lang]+twd(save)+'</div>':'<div class="rsave">&nbsp;</div>')+'<div class="track"><div class="fill" style="width:'+(vals[i]/maxV*100).toFixed(0)+'%"></div></div></div>';});$("tw_cbars").innerHTML=h;}
 
 /* ===== CBAM module ===== */
 const cbProd=$("cb_product"),cbCtry=$("cb_country"),cbYear=$("cb_year");
