@@ -11,6 +11,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 
 URL = os.environ.get("CBAM_PRICE_URL") or "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/price-cbam-certificates_en"
@@ -64,9 +66,36 @@ def parse_prices(page):
     return found
 
 
+RETRY_WAITS = (60, 180, 420)  # seconds between attempts; 4 attempts in all
+
+
+def fetch(url):
+    """Fetch the page, retrying on rate limits (429), server errors (5xx) and network errors.
+
+    A persistent failure still raises, so the workflow fails and GitHub sends the email.
+    """
+    req = urllib.request.Request(url, headers={"User-Agent": "cbam-price-updater"})
+    for attempt in range(len(RETRY_WAITS) + 1):
+        try:
+            return urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code != 429 and e.code < 500 or attempt == len(RETRY_WAITS):
+                raise
+            wait = RETRY_WAITS[attempt]
+            ra = e.headers.get("Retry-After", "")
+            if ra.isdigit():
+                wait = min(max(wait, int(ra)), 900)
+            print(f"HTTP {e.code}, retrying in {wait}s (attempt {attempt + 1})", flush=True)
+        except urllib.error.URLError as e:
+            if attempt == len(RETRY_WAITS):
+                raise
+            wait = RETRY_WAITS[attempt]
+            print(f"Network error {e.reason}, retrying in {wait}s (attempt {attempt + 1})", flush=True)
+        time.sleep(wait)
+
+
 def main(path):
-    req = urllib.request.Request(URL, headers={"User-Agent": "cbam-price-updater"})
-    page = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+    page = fetch(URL)
     scraped = parse_prices(page)
     if not scraped:
         sys.exit("No CBAM certificate prices found on the Commission page; its layout may have changed.")
